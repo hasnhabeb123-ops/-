@@ -20,11 +20,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-- name: Place Jungle Siege icon
+      - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
           find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
-          
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -64,6 +63,10 @@ jobs:
           test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Place Jungle Siege icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -121,6 +124,10 @@ jobs:
           test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD secret" && exit 1)
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Place Jungle Siege icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -152,3 +159,4 @@ jobs:
           files: android/app/build/outputs/apk/release/app-release.apk
           name: JUNGLE SIEGE ${{ github.ref_name }}
           generate_release_notes: true
+          
