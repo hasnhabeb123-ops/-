@@ -23,7 +23,8 @@ jobs:
       - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
-          find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
+          test -f android/app/src/main/jungle_siege_icon.png || (echo "Missing app icon source" && exit 1)
+          cp android/app/src/main/jungle_siege_icon.png android/app/src/main/res/drawable/jungle_siege_icon.png
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -66,7 +67,8 @@ jobs:
       - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
-          find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
+          test -f android/app/src/main/jungle_siege_icon.png || (echo "Missing app icon source" && exit 1)
+          cp android/app/src/main/jungle_siege_icon.png android/app/src/main/res/drawable/jungle_siege_icon.png
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -127,7 +129,8 @@ jobs:
       - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
-          find . -name "jungle_siege_icon.png" -exec cp {} android/app/src/main/res/drawable/ \; 2>/dev/null || true
+          test -f android/app/src/main/jungle_siege_icon.png || (echo "Missing app icon source" && exit 1)
+          cp android/app/src/main/jungle_siege_icon.png android/app/src/main/res/drawable/jungle_siege_icon.png
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
