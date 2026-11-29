@@ -384,7 +384,7 @@ $('openShop').onclick=shopPanel;$('openUnits').onclick=unitsPanel;$('openModes')
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;tm=ts/1000;if(!over&&$('lm').style.display!=='flex')update(dt);draw3d()}
 addEventListener('resize',()=>{fit();draw3d()});
 function refreshHomeProfile(){const wins=Math.max(0,Number(extra.ach.wins)||0),playerLevel=1+Math.floor(wins/5),xp=wins%5;const h=$('homeLevel'),f=$('homeXPFill'),t=$('homeXPText'),g=$('homeGems');if(h)h.textContent=playerLevel;if(f)f.style.width=(xp/5*100)+'%';if(t)t.textContent=xp+' / 5 انتصارات';if(g)g.textContent=Number(gems)||0;}
-try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='none';$('loading').style.display='none';$('homeLevels').onclick=()=>{panelFromHome=false;$('splash').style.display='none';gameMode='campaign';openMap()};
+$('homeLevels').onclick=()=>{panelFromHome=false;$('splash').style.display='none';gameMode='campaign';openMap()};
  $('homeModes').onclick=()=>{panelFromHome=true;$('splash').style.display='none';modesPanel()};
  $('homeUnits').onclick=()=>{panelFromHome=true;$('splash').style.display='none';unitUpgradePanel()};
  $('homeShop').onclick=()=>{panelFromHome=true;$('splash').style.display='none';shopPanel()};
@@ -393,6 +393,7 @@ try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='n
  $('homeExit').onclick=()=>{if(window.AndroidGame&&typeof window.AndroidGame.exitApp==='function'){window.AndroidGame.exitApp();return;}try{window.close()}catch(e){}setTimeout(()=>toast('لإغلاق اللعبة من الموقع، أغلق تبويب المتصفح. داخل التطبيق يخرج هذا الزر مباشرة.'),180)};
  $('homeModes').onkeydown=e=>{if(e.key==='Enter')$('homeModes').click()};
  document.querySelectorAll('.jp-hs[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();panelFromHome=true;$('splash').style.display='none';modesPanel()});
- $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.1.17 Beta</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
+ $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.0.1</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
  $('extraClose').onclick=()=>{$('extraPanel').classList.remove('open');if(panelFromHome){refreshHomeProfile();$('splash').style.display='flex';panelFromHome=false}};
- requestAnimationFrame(loop)}catch(err){console.error(err);$('loading').innerHTML='<b>تعذّر تشغيل عالم 3D</b><small>افتح الملف مع اتصال بالإنترنت ومتصفح حديث يدعم WebGL.</small>';}
+
+try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='none';$('loading').style.display='none'; requestAnimationFrame(loop)}catch(err){console.error(err);$('loading').innerHTML='<b>تعذّر تشغيل عالم 3D</b><small>افتح الملف مع اتصال بالإنترنت ومتصفح حديث يدعم WebGL.</small>';}
