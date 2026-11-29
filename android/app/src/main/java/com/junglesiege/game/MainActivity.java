@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -52,6 +53,13 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void exitApp() {
+                runOnUiThread(() -> finishAndRemoveTask());
+            }
+        }, "AndroidGame");
+
         setContentView(webView);
         if (savedInstanceState == null) {
             webView.loadUrl("https://appassets.androidplatform.net/assets/game/index.html");
