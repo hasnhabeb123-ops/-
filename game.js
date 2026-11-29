@@ -344,7 +344,7 @@ function placeUnit(type,x,y){
  if(money<cost){toast('الذهب لا يكفي لشراء الجندي');return false}
  if(!road.has(x+','+y)){toast('الجنود يجب أن يتمركزوا على مسار الأعداء');return false}
  if(towers.some(q=>q.x===x&&q.y===y)||soldiers.some(q=>q.x===x&&q.y===y)){toast('هذا المكان مشغول');return false}
- money-=cost;
+ money-=cost;jsSound('buy');
  const lv=extra.unitLevels[type]||1,scale=1+(lv-1)*.22;
  const unit={type,x,y,cd:0,hp:cfg.hp*scale,max:cfg.hp*scale,level:lv,dead:false};
  soldiers.push(unit);
