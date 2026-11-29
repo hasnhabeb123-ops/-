@@ -361,3 +361,10 @@ body{justify-content:flex-start;gap:5px;min-height:100dvh;height:100dvh;overflow
 #splash .jp .jp-bar #homeAch,#splash .jp .jp-bar #homeUnits,#splash .jp .jp-bar #homeShop{aspect-ratio:10/3!important;background-size:100% 100%!important;}
 #splash .jp .jp-bar #homeExit{border-radius:16px!important;overflow:hidden!important;clip-path:inset(3% 2% 3% 2% round 14px)!important;filter:none!important;}
 #mapActions{display:flex;gap:10px;width:min(100%,390px);justify-content:center;flex-wrap:wrap}#mapActions button{flex:1;min-width:145px}#leaveToHome{border-color:#9b6548;color:#ffd2b8;background:linear-gradient(180deg,#513326,#342219)}
+
+/* Keep both map actions visible on short/landscape screens */
+#lm{overflow:hidden;justify-content:flex-start;padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));}
+#lm h2,#lm>p{flex:0 0 auto;}
+#stageList{flex:1 1 auto;min-height:0;max-height:calc(100dvh - 190px);}
+#mapActions{flex:0 0 auto;position:relative;z-index:2;padding:4px 0 2px;width:min(100%,420px);}
+#mapActions button{display:block;min-height:44px;white-space:normal;}
