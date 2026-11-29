@@ -360,3 +360,4 @@ body{justify-content:flex-start;gap:5px;min-height:100dvh;height:100dvh;overflow
 #splash .jp .jp-bar{width:min(96vw,calc(var(--c) * 1.45))!important;}
 #splash .jp .jp-bar #homeAch,#splash .jp .jp-bar #homeUnits,#splash .jp .jp-bar #homeShop{aspect-ratio:10/3!important;background-size:100% 100%!important;}
 #splash .jp .jp-bar #homeExit{border-radius:16px!important;overflow:hidden!important;clip-path:inset(3% 2% 3% 2% round 14px)!important;filter:none!important;}
+#mapActions{display:flex;gap:10px;width:min(100%,390px);justify-content:center;flex-wrap:wrap}#mapActions button{flex:1;min-width:145px}#leaveToHome{border-color:#9b6548;color:#ffd2b8;background:linear-gradient(180deg,#513326,#342219)}
