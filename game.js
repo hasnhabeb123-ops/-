@@ -379,7 +379,7 @@ try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='n
  $('homeShop').onclick=()=>{panelFromHome=true;$('splash').style.display='none';shopPanel()};
  $('homeAch').onclick=()=>{panelFromHome=true;$('splash').style.display='none';achHub()};
  $('homeGemPlus').onclick=()=>{panelFromHome=true;$('splash').style.display='none';shopPanel()};
- $('homeExit').onclick=()=>{try{window.close()}catch(e){}toast('يمكنك إغلاق التطبيق من جهازك')};
+ $('homeExit').onclick=()=>{if(window.AndroidGame&&typeof window.AndroidGame.exitApp==='function'){window.AndroidGame.exitApp();return;}try{window.close()}catch(e){}setTimeout(()=>toast('لإغلاق اللعبة من الموقع، أغلق تبويب المتصفح. داخل التطبيق يخرج هذا الزر مباشرة.'),180)};
  $('homeModes').onkeydown=e=>{if(e.key==='Enter')$('homeModes').click()};
  document.querySelectorAll('.jp-hs[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();panelFromHome=true;$('splash').style.display='none';modesPanel()});
  $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.1.10</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
