@@ -267,7 +267,7 @@ function update(dt){
  if(intermissionTimer>0&&!active&&!over){intermissionTimer=Math.max(0,intermissionTimer-dt/Math.max(speed,1));updateIntermission();if(intermissionTimer<=0)startWave()}
  if(leaderCooldown>0)leaderCooldown=Math.max(0,leaderCooldown-dt);
  if(spawnQ.length){spawnT-=dt;if(spawnT<=0){const k=spawnQ.shift(),cfg=ET[k],isBoss=k===23&&(stage.bonus||gameMode==='boss'||(gameMode==='campaign'&&(si+1)%10===0)),bossScale=isBoss?(gameMode==='boss'?1:1.8+Math.floor(si/10)*.22):1,waveHpScale=isBoss&&gameMode==='boss'?1+.10*(wave-1):1+.24*(wave-1),stageHpScale=isBoss&&gameMode==='boss'?(stage.bossHp||stage.hp):stage.hp,hp=cfg.hp*waveHpScale*stageHpScale*bossScale;enemies.push({k,d:0,hp,max:hp,x:0,y:0,id:Math.random(),t:0,healT:0,shieldHp:(cfg.ability==='shield'||isBoss)?hp*(gameMode==='boss'&&isBoss?.18:.3):0,splitDone:false,isBoss,bossVariant:Math.floor(si/10)%10,bossHeal:0});jsSound('spawn');spawnT=Math.max(.22,.62-si*.004)}}
- for(const e of enemies){const cfg=ET[e.k];e.t+=dt;let move=cfg.s;
+ for(const e of enemies){if(e.dead)continue;const cfg=ET[e.k];e.t+=dt;let move=cfg.s;
  if(e.heroSlow>0){move*=.28;e.heroSlow=Math.max(0,e.heroSlow-dt)}
  if(cfg.ability==='dash'&&Math.floor(e.t/2)%2===1)move*=2.2;if(cfg.ability==='haste')move*=1.05;
  [e.x,e.y]=pos(Math.min(e.d,total));
