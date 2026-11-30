@@ -394,3 +394,10 @@ body{justify-content:flex-start;gap:5px;min-height:100dvh;height:100dvh;overflow
 .achievementBottom button:disabled{opacity:.55;background:#293b31;border-color:#43564a}
 .achievementSummary{background:#1b3528;border:1px solid #648a6c;border-radius:10px;padding:10px;text-align:center;font-weight:900;color:#f4d47b}
 .achievementBack{display:block;width:100%;margin:12px 0}
+
+/* v0.0.4 pending achievement indicators and earned separator */
+.ach-notify{position:relative!important}
+.ach-notify::after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;background:#ff3548;border-radius:50%;box-shadow:0 0 0 2px #14271c,0 0 9px #ff3548;z-index:5}
+#splash #homeAch.ach-notify::after{top:9%;right:9%;width:clamp(8px,2.1vw,13px);height:clamp(8px,2.1vw,13px);box-shadow:0 0 0 2px #281b12,0 0 8px #ff3548}
+.achDivider{text-align:center;color:#c5a35b;font-weight:900;letter-spacing:2px;margin:12px 0 18px;font-size:13px}
+.achReadyList{margin-bottom:0}.achRestList{margin-top:0}
