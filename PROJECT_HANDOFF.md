@@ -31,6 +31,10 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - `reset()` currently initializes towers, enemies, soldiers, gold, lives and wave state for map-based battles.
 - `startWave()` and `end()` handle survival's effectively endless waves and other mode completion.
 
+## Latest work (2026-11-30)
+- ULTRA 0.1.7: hid the fixed starting-gold HUD badge inside landscape battles (`#wrap #coinHud`); the gold economy itself remains unchanged. Commit: `d95ed149c1a5b3313fbb7cb626f9f89d7ab0bac8`.
+- The standalone Army mode is not implemented yet. Existing soldier deployment is explicitly disabled (`placeUnit()` returns false and the soldier deck is hidden). Do not describe the Army mode as playable until its own battle loop exists.
+
 ## Required next implementation sequence
 1. Inspect latest branch files and verify exact latest commits before editing; do not assume earlier assistant-reported SHAs are current.
 2. Finish landscape map-first UI with the renderer/camera matching the full-screen canvas; ensure overlay controls don't block taps on the map or the enemy path. Remove conflicting legacy landscape grid rules once validated.
@@ -41,7 +45,7 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 7. Update this file at each major milestone and produce a downloadable repository checkpoint after every 10 user messages that say “كمل شغل”.
 
 ## User collaboration / reporting rules
-- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count at the time this file was created: 1/10 (the user just declared this message as the first).
+- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 2/10 (two user messages saying “كمل شغل” have been received in this cycle).
 - At 10/10, create a durable GitHub checkpoint and provide the branch ZIP/archive link and a concise handoff report.
 - Work does not continue in the background after a response. Only report actions actually completed in the current session.
 - Be honest about build success versus real device/gameplay testing.
