@@ -378,3 +378,19 @@ body{justify-content:flex-start;gap:5px;min-height:100dvh;height:100dvh;overflow
 @keyframes roundPop{0%{transform:translateX(-50%) scale(1.9);opacity:0}60%{transform:translateX(-50%) scale(1.05);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:.92}}
 #wrap #heartHud{transform:translate(-50%,-50%);left:50%;top:92%;z-index:7;color:#ffb3bd}
 #wrap #mb{position:absolute;top:6px;right:8px;z-index:8;min-height:34px;min-width:40px;padding:3px 9px;font-size:16px;line-height:1.2;border-radius:12px}
+
+/* v0.0.4 achievement cards */
+.achievementSection{margin:14px 0}
+.achievementSection h3{margin:8px 2px;color:#d9f4e3;font-size:15px}
+.achievementCard{background:linear-gradient(145deg,#172d24,#101e19);border:1px solid #54765e;border-radius:13px;padding:11px;margin:9px 0;color:#f2f7ef}
+.achievementCard.easy{border-color:#55a879}.achievementCard.medium{border-color:#b99b4d}.achievementCard.hard{border-color:#bb5e5e}.achievementCard.login{border-color:#5c9ed1}.achievementCard.big{border-color:#8c7544}
+.achievementTop,.achievementBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.achievementTop b{font-size:14px}.achievementTop span{white-space:nowrap;color:#f5d477;font-weight:800;font-size:13px}
+.achievementCard p{margin:7px 0;color:#b8cbbd;font-size:12px}
+.achievementProgress{height:7px;border-radius:99px;background:#07110d;overflow:hidden;margin:8px 0}
+.achievementProgress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4ebd81,#a6e5a9)}
+.achievementBottom small{font-size:11px;color:#a8c0af}
+.achievementBottom button,.achievementBack{border:1px solid #638d6e;border-radius:9px;background:#28583d;color:#fff;padding:7px 11px;font-weight:800;font-size:12px}
+.achievementBottom button:disabled{opacity:.55;background:#293b31;border-color:#43564a}
+.achievementSummary{background:#1b3528;border:1px solid #648a6c;border-radius:10px;padding:10px;text-align:center;font-weight:900;color:#f4d47b}
+.achievementBack{display:block;width:100%;margin:12px 0}
