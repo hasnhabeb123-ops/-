@@ -49,7 +49,7 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 7. Update this file at each major milestone and produce a downloadable repository checkpoint after every 10 user messages that say “كمل شغل”.
 
 ## User collaboration / reporting rules
-- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 4/10 (four user messages saying “كمل شغل” have been received in this cycle).
+- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 5/10 (four user messages saying “كمل شغل” have been received in this cycle).
 - At 10/10, create a durable GitHub checkpoint and provide the branch ZIP/archive link and a concise handoff report.
 - Work does not continue in the background after a response. Only report actions actually completed in the current session.
 - Be honest about build success versus real device/gameplay testing.
@@ -61,3 +61,11 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - Confirmed the independent Army mode is not implemented: `UNIT` contains only three basic records; `placeUnit()` always rejects deployment; `renderSoldierDeck()` always hides the deck; and the existing soldier upgrade UI is a linear 1–5 progression, not branching specializations. Existing `update()` primarily simulates enemies and towers, so a real Army mode needs its own combat loop / battlefield state, not just another menu panel.
 - No gameplay code was changed in this audit because a superficial panel-only change would misrepresent functionality. Next implementation should first add an explicit Army mode state and dedicated arena/combat loop, then connect class-specific units, formation commands, active abilities, and persistent branching upgrades. Keep tower modes' four-defense prep flow separate.
 - Latest confirmed APK remains workflow #119, successful; run #118 was cancelled. Build packaging is not device gameplay validation.
+
+
+## Fifth work session — persistent soldier specializations (2026-11-30)
+- Added persistent `extra.unitSpecializations` storage with safe default initialization in `game.js`.
+- Replaced the misleading soldier control panel (which showed deployed counts/removal despite deployment being unavailable) with a class loadout panel for infantry, archers, and swordsmen.
+- Each class now has two named specialization choices with descriptions and bonuses; choices unlock at class level 3, are saved through `saveExtra()`, and are restored on reopening the panel. Added responsive styling in `style.css`.
+- This is a real persistent progression/loadout foundation, not a claim that the Army battle mode is playable. Specialization bonuses are currently descriptive and are not yet applied to combat stats because soldier deployment/combat is still disabled. The next step is a separate Army battle loop and wiring the selected specialization into actual unit stats.
+- Commits: `aaf4e9f7644ac65e6b4173ddbc191ebb73a0a10b` (logic), plus the following style commit.
