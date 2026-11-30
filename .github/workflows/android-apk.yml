@@ -44,6 +44,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate game JavaScript syntax
+        run: node --check game.js
       - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
