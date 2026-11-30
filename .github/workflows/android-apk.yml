@@ -20,6 +20,11 @@ on:
 permissions:
   contents: write
 
+# Newer commits supersede older APK builds for the same release.
+concurrency:
+  group: jungle-siege-apk-${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   build-debug:
     if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
