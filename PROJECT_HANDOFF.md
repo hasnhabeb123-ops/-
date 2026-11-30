@@ -85,4 +85,10 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - Confirmed Survival currently uses the tower-defense wave/spawn system and ends on life loss; it is endless in wave count but remains a route-defense mode. A genuinely mapless Survival requires a separate arena/enemy movement and targeting model, not a cosmetic edit to `playMode()`.
 - No gameplay code was changed in this audit: the next safe implementation should introduce a dedicated Survival arena state and movement/combat path, while preserving the existing map-based modes. Avoid claiming mapless Survival until that loop is implemented and tested.
 - Latest checked workflow: #125 succeeded for commit `7977f9170f39497703de10f9b4199fb8537d5218`; artifact `Jungle-Siege-APK-debug` exists (13,954,063 bytes). This is packaging verification only, not device/gameplay validation.
-- Current user-requested checkpoint counter: 7/10; create the durable checkpoint after three more user messages saying “كمل شغل”.
+- Current user-requested checkpoint counter: 8/10; create the durable checkpoint after two more user messages saying “كمل شغل”.
+
+## Eighth work session — survival combat implementation planning (2026-11-30)
+- Re-inspected the actual movement and tower targeting sections of `game.js` before making a survival change.
+- Confirmed the shared tower targeting loop uses enemy world coordinates and can support a central-arena survival variant, but enemy movement, spawn positions, map painting, and pointer placement are currently coupled to the route grid.
+- No gameplay code change was made in this session: a safe implementation needs coordinated changes to enemy spawn coordinates, arena movement/goal handling, route-free terrain rendering, and defense placement restrictions. A partial edit to `playMode()` alone would create broken or invisible enemies.
+- Checkpoint counter is now 8/10; two more user continuation messages remain.
