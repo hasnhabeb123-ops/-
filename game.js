@@ -528,7 +528,7 @@ function dailyById(id){for(const a of Object.values(DAILY_POOL)){const found=a.f
 function claimDaily(id){
  ensureDailyRecord();const a=dailyById(id),r=extra.dailyTasks;if(!a||r.claimed[id])return;
  if(dailyProgress(a.metric)<a.target)return toast('لسه ما اكتمل الإنجاز');
- r.claimed[id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();
+ r.claimed[id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();refreshAchievementBadges();
 }
 function claimDailyLogin(){
  ensureDailyRecord();const r=extra.dailyTasks;if(r.loginClaimed)return;
@@ -552,7 +552,7 @@ function achDaily(){
  ensureDailyRecord();const r=extra.dailyTasks,chosen=r.selected.map(dailyById).filter(Boolean);
  const login='<div class="achievementCard login"><div class="achievementTop"><b>تسجيل الدخول اليومي</b><span>💎 10</span></div><p>افتح اللعبة مرة واحدة كل يوم لتحصل على مكافأتك</p><div class="achievementBottom"><small>'+(r.loginClaimed?'تم استلام مكافأة اليوم':'مكافأة اليوم جاهزة')+'</small><button id="dailyLoginClaim" '+(r.loginClaimed?'disabled':'')+'>'+(r.loginClaimed?'تم الاستلام':'استلام 10 💎')+'</button></div></div>';
  const html='<p class="extraNote">تتجدد الإنجازات يومياً عند منتصف الليل حسب توقيت جهازك. إنجاز واحد من كل مستوى.</p>'+login+
- '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_e')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🟢 سهل · 3 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_e')),'easy')+'</div>'+
+ '<div class="achievementSection '+((!r.loginClaimed)||chosen.some(a=>a.id.startsWith('d_e')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🟢 سهل · 3 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_e')),'easy')+'</div>'+
  '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_m')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🟡 متوسط · 5 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_m')),'medium')+'</div>'+
  '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_h')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🔴 صعب · 10 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_h')),'hard')+'</div>'+
  '<p class="extraNote">إجمالي المكافآت اليومية الممكنة: 28 جوهرة.</p><button class="achievementBack" id="achBack">رجوع</button>';
@@ -595,4 +595,4 @@ $('homeLevels').onclick=()=>{panelFromHome=false;$('splash').style.display='none
  $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.0.4</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
  $('extraClose').onclick=()=>{$('extraPanel').classList.remove('open');if(panelFromHome){refreshHomeProfile();$('splash').style.display='flex';panelFromHome=false}};
 
-try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='none';$('loading').style.display='none'; requestAnimationFrame(loop)}catch(err){console.error(err);$('loading').innerHTML='<b>تعذّر تشغيل عالم 3D</b><small>افتح الملف مع اتصال بالإنترنت ومتصفح حديث يدعم WebGL.</small>';}
+try{setMap(stage.wp);fit();reset();refreshHomeProfile();refreshAchievementBadges();$('lm').style.display='none';$('loading').style.display='none'; requestAnimationFrame(loop)}catch(err){console.error(err);$('loading').innerHTML='<b>تعذّر تشغيل عالم 3D</b><small>افتح الملف مع اتصال بالإنترنت ومتصفح حديث يدعم WebGL.</small>';}
