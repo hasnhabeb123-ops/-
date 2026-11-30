@@ -49,7 +49,15 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 7. Update this file at each major milestone and produce a downloadable repository checkpoint after every 10 user messages that say “كمل شغل”.
 
 ## User collaboration / reporting rules
-- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 3/10 (three user messages saying “كمل شغل” have been received in this cycle).
+- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 4/10 (four user messages saying “كمل شغل” have been received in this cycle).
 - At 10/10, create a durable GitHub checkpoint and provide the branch ZIP/archive link and a concise handoff report.
 - Work does not continue in the background after a response. Only report actions actually completed in the current session.
 - Be honest about build success versus real device/gameplay testing.
+
+
+## Fourth work session — architecture audit (2026-11-30)
+- Re-read current `game.js`, `index.html`, and `style.css` on `ultra-update` before editing.
+- Confirmed the Survival choice in `modesPanel()` launches `playMode(0)` directly (no stage-list/map-selection screen). However, `playMode()` still assigns a randomly selected `ROUTES[]` path to the shared tower-defense battlefield. This is not a genuinely map-free survival arena; do not claim it is.
+- Confirmed the independent Army mode is not implemented: `UNIT` contains only three basic records; `placeUnit()` always rejects deployment; `renderSoldierDeck()` always hides the deck; and the existing soldier upgrade UI is a linear 1–5 progression, not branching specializations. Existing `update()` primarily simulates enemies and towers, so a real Army mode needs its own combat loop / battlefield state, not just another menu panel.
+- No gameplay code was changed in this audit because a superficial panel-only change would misrepresent functionality. Next implementation should first add an explicit Army mode state and dedicated arena/combat loop, then connect class-specific units, formation commands, active abilities, and persistent branching upgrades. Keep tower modes' four-defense prep flow separate.
+- Latest confirmed APK remains workflow #119, successful; run #118 was cancelled. Build packaging is not device gameplay validation.
