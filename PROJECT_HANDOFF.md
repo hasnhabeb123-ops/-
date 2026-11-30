@@ -49,7 +49,7 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 7. Update this file at each major milestone and produce a downloadable repository checkpoint after every 10 user messages that say “كمل شغل”.
 
 ## User collaboration / reporting rules
-- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 5/10 (four user messages saying “كمل شغل” have been received in this cycle).
+- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 6/10 (four user messages saying “كمل شغل” have been received in this cycle).
 - At 10/10, create a durable GitHub checkpoint and provide the branch ZIP/archive link and a concise handoff report.
 - Work does not continue in the background after a response. Only report actions actually completed in the current session.
 - Be honest about build success versus real device/gameplay testing.
@@ -69,3 +69,11 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - Each class now has two named specialization choices with descriptions and bonuses; choices unlock at class level 3, are saved through `saveExtra()`, and are restored on reopening the panel. Added responsive styling in `style.css`.
 - This is a real persistent progression/loadout foundation, not a claim that the Army battle mode is playable. Specialization bonuses are currently descriptive and are not yet applied to combat stats because soldier deployment/combat is still disabled. The next step is a separate Army battle loop and wiring the selected specialization into actual unit stats.
 - Commits: `aaf4e9f7644ac65e6b4173ddbc191ebb73a0a10b` (logic), plus the following style commit.
+
+
+## Sixth work session — calculated soldier progression stats (2026-11-30)
+- Added `unitCombatStats(type)` to derive a class's health, damage, attack rate, and range from its permanent level and selected specialization.
+- Each level now contributes +12% health, +10% damage, and +6% attack rate. Class branches apply distinct modifiers: infantry Guardian +30% health / Vanguard +25% damage; archer Marksman +22% range and +18% damage / Volley +30% attack rate; swords Duelist +25% attack rate and +12% damage / Bulwark +30% health.
+- The soldier loadout panel now displays the calculated stat preview for each class; added compact styling. Values are calculated from saved progression, so changing a specialization updates the displayed combat profile immediately.
+- Important limitation: this stat calculation is not yet connected to a playable Army battle loop because soldier deployment/combat remains disabled. Do not claim units are fighting or that these bonuses affect the existing tower-defense modes.
+- Commits: `e6cd82830437546de6fdf8edff67a5518d0eb07c` (logic), plus the following style commit.
