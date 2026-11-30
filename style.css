@@ -410,3 +410,20 @@ body.battle-landscape{overflow:hidden;padding:env(safe-area-inset-top) env(safe-
 
 /* ULTRA layout safety override: reserve a separate sidebar row for each control group */
 @media (orientation:landscape){body.battle-landscape{grid-template-columns:minmax(0,1fr) minmax(150px,27vw);grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh;max-height:100dvh;}body.battle-landscape #wrap{grid-row:1/5;min-height:0;}body.battle-landscape #bar{grid-row:1;max-height:34dvh;}body.battle-landscape #waveControls{grid-row:2;align-self:start;}body.battle-landscape #intermission{grid-row:3;align-self:start;}body.battle-landscape #abilityBar{grid-row:4;align-self:stretch;max-height:none;overflow-y:auto;}}
+
+/* ULTRA 0.1.5 rapid battle-layout patch: map-first landscape, no roadside soldier deck */
+#soldierDeck{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.battle-landscape{gap:4px;padding:4px;overflow:hidden;}
+@media (orientation:landscape){body.battle-landscape{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(160px,.75fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;gap:4px;padding:4px;}
+body.battle-landscape #wrap{grid-column:1;grid-row:1 / span 3;justify-self:stretch;align-self:stretch;width:100%;height:100%;min-height:0;}
+body.battle-landscape #hud{grid-column:2;grid-row:1;}
+body.battle-landscape #waveControls{grid-column:2;grid-row:2;align-self:start;min-height:42px;}
+body.battle-landscape #bar{grid-column:2;grid-row:3;width:100%;max-height:30vh;overflow:auto;}
+body.battle-landscape #towerDeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:auto;max-height:30vh;}
+body.battle-landscape #towerDeck button{min-width:0;max-width:none;flex:auto;min-height:42px;padding:3px;font-size:clamp(8px,1.8vw,11px);}
+body.battle-landscape #towerDeck button .ico{font-size:clamp(15px,3vw,20px)}
+body.battle-landscape #abilityBar{grid-column:2;grid-row:3;align-self:end;display:flex;flex-wrap:wrap;overflow:auto;max-height:22vh;}
+body.battle-landscape #abilityBar button{flex:1 1 30%;min-width:0;min-height:38px;padding:3px;font-size:10px}
+body.battle-landscape #intermission,body.battle-landscape #sel{display:none!important}
+body.battle-landscape #hint{display:none}
+}
