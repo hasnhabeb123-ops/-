@@ -123,7 +123,7 @@ function buildWorld(){const pal=TERRAIN_PALETTES[Math.floor(si/5)%TERRAIN_PALETT
  const waterfall=addMesh(ground,new THREE.BoxGeometry(.22,1.25,.06),water,.18,.58,ROWS-.9);waterfall.rotation.z=.12;
  for(let i=0;i<4;i++){const rock=addMesh(ground,geo.sphere,mossRock,.42+i*.18,.1,ROWS-1.2+(i%2)*.24,.34,.24,.3);rock.rotation.z=i*.4}
  // soft entrance and exit markers
- const start=pts[0],end=pts[pts.length-1];addMesh(ground,new THREE.CylinderGeometry(.27,.27,.08,12),mat(0x63e5a7),start[0],.02,start[1],1,1,1);addMesh(ground,new THREE.CylinderGeometry(.3,.3,.08,12),mat(0xff7185),end[0],.02,end[1],1,1,1);
+ if(gameMode==='survival'){const cx=COLS/2,cz=ROWS/2;const core=addMesh(ground,new THREE.CylinderGeometry(1.05,1.25,.28,12),mat(0x315e58),cx,.08,cz);addMesh(ground,new THREE.CylinderGeometry(.68,.82,.22,10),mat(0x62e8c1),cx,.28,cz);addMesh(ground,new THREE.SphereGeometry(.38,12,8),mat(0xb9fff0),cx,.72,cz);addMesh(ground,geo.ring,mat(0x75f2d0),cx,.22,cz,1.65,1,1.65).rotation.x=Math.PI/2;}else{const start=pts[0],end=pts[pts.length-1];addMesh(ground,new THREE.CylinderGeometry(.27,.27,.08,12),mat(0x63e5a7),start[0],.02,start[1],1,1,1);addMesh(ground,new THREE.CylinderGeometry(.3,.3,.08,12),mat(0xff7185),end[0],.02,end[1],1,1,1);}
  syncTowerMeshes();syncEnemyMeshes();syncShotMeshes();
 }
 function makeTower(t){
@@ -269,18 +269,15 @@ $('leaderSkill').onclick=useLeaderSkill;
 function update(dt){
  if(intermissionTimer>0&&!active&&!over){intermissionTimer=Math.max(0,intermissionTimer-dt/Math.max(speed,1));updateIntermission();if(intermissionTimer<=0)startWave()}
  if(leaderCooldown>0)leaderCooldown=Math.max(0,leaderCooldown-dt);
- if(spawnQ.length){spawnT-=dt;if(spawnT<=0){const k=spawnQ.shift(),cfg=ET[k],isBoss=k===23&&(stage.bonus||gameMode==='boss'||gameMode==='survival'||(gameMode==='campaign'&&(si+1)%10===0)),bossScale=isBoss?(gameMode==='boss'?1:1.8+Math.floor(si/10)*.22):1,waveHpScale=gameMode==='survival'?1+Math.min(wave-1,45)*.08:(isBoss&&gameMode==='boss'?1+.10*(wave-1):1+.24*(wave-1)),stageHpScale=isBoss&&gameMode==='boss'?(stage.bossHp||stage.hp):stage.hp,hp=cfg.hp*waveHpScale*stageHpScale*bossScale;enemies.push({k,d:0,hp,max:hp,x:0,y:0,id:Math.random(),t:0,healT:0,shieldHp:(cfg.ability==='shield'||isBoss)?hp*(gameMode==='boss'&&isBoss?.18:.3):0,splitDone:false,isBoss,bossVariant:Math.floor(si/10)%10,bossHeal:0});jsSound('spawn');spawnT=Math.max(.22,.62-si*.004)}}
+ if(spawnQ.length){spawnT-=dt;if(spawnT<=0){const k=spawnQ.shift(),cfg=ET[k],isBoss=k===23&&(stage.bonus||gameMode==='boss'||gameMode==='survival'||(gameMode==='campaign'&&(si+1)%10===0)),bossScale=isBoss?(gameMode==='boss'?1:1.8+Math.floor(si/10)*.22):1,waveHpScale=gameMode==='survival'?1+Math.min(wave-1,45)*.08:(isBoss&&gameMode==='boss'?1+.10*(wave-1):1+.24*(wave-1)),stageHpScale=isBoss&&gameMode==='boss'?(stage.bossHp||stage.hp):stage.hp,hp=cfg.hp*waveHpScale*stageHpScale*bossScale;const edge=Math.floor(Math.random()*4),spawnPoint=edge===0?[-.4,Math.random()*ROWS]:edge===1?[COLS+.4,Math.random()*ROWS]:edge===2?[Math.random()*COLS,-.4]:[Math.random()*COLS,ROWS+.4];enemies.push({k,d:0,hp,max:hp,x:gameMode==='survival'?spawnPoint[0]:0,y:gameMode==='survival'?spawnPoint[1]:0,id:Math.random(),t:0,healT:0,shieldHp:(cfg.ability==='shield'||isBoss)?hp*(gameMode==='boss'&&isBoss?.18:.3):0,splitDone:false,isBoss,bossVariant:Math.floor(si/10)%10,bossHeal:0});jsSound('spawn');spawnT=Math.max(.22,.62-si*.004)}}
  for(const e of enemies){if(e.dead)continue;const cfg=ET[e.k];e.t+=dt;let move=cfg.s;
  if(e.heroSlow>0){move*=.28;e.heroSlow=Math.max(0,e.heroSlow-dt)}
  if(cfg.ability==='dash'&&Math.floor(e.t/2)%2===1)move*=2.2;if(cfg.ability==='haste')move*=1.05;
- [e.x,e.y]=pos(Math.min(e.d,total));
- // Tower-defense modes keep the enemy path unobstructed.
- e.d+=move*dt;
- [e.x,e.y]=pos(Math.min(e.d,total));
+ if(gameMode==='survival'){const dx=COLS/2-e.x,dy=ROWS/2-e.y,dist=Math.hypot(dx,dy)||1;e.x+=dx/dist*move*dt;e.y+=dy/dist*move*dt;e.d+=move*dt;}else{[e.x,e.y]=pos(Math.min(e.d,total));e.d+=move*dt;[e.x,e.y]=pos(Math.min(e.d,total));}
  if((cfg.ability==='regen'||e.isBoss)&&e.hp<e.max){const healRate=e.isBoss?(gameMode==='boss'?.008:.018):.035;e.hp=Math.min(e.max,e.hp+e.max*healRate*dt)}
  if(e.isBoss&&e.shieldHp<=0&&e.t-(e.bossHeal||0)>(gameMode==='boss'?18:14)){e.bossHeal=e.t;e.shieldHp=e.max*(gameMode==='boss'?.04:.08)}
  if(cfg.ability==='heal'&&e.t-(e.healT||0)>1.2){e.healT=e.t;for(const other of enemies)if(other!==e&&!other.dead&&Math.hypot(other.x-e.x,other.y-e.y)<1.8)other.hp=Math.min(other.max,other.hp+other.max*.08)}
- if(e.d>=total&&!e.dead){e.dead=true;lives-=cfg.ability==='bomb'?2:1;lifeLostThisStage=true;ui();if(lives<=0){end(false);return}}
+ if((gameMode==='survival'?Math.hypot(e.x-COLS/2,e.y-ROWS/2)<=1.2:e.d>=total)&&!e.dead){e.dead=true;lives-=cfg.ability==='bomb'?2:1;lifeLostThisStage=true;ui();if(lives<=0){end(false);return}}
  }
  soldiers=soldiers.filter(u=>!u.dead);
  soldierMeshes=soldiers.map(u=>u.mesh).filter(Boolean);
@@ -337,7 +334,7 @@ $('prepStart').onclick=()=>{if(chosenTowers.size!==4){$('prepCount').textContent
 $('prepCancel').onclick=()=>{$('prep').style.display='none';pendingAbilityTarget=null;inGame=false;active=false;intermissionTimer=0;speed=1;battleOrientation(false);openMap();$('splash').style.display='none'};
 function playBonus(k){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=(k+1)*10-1;stage=BONUS[k];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
 function play(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;stage=STAGES[i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
-function playMode(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;if(gameMode==='survival'){stage={...MODE_STAGES.survival[0],n:'طور البقاء · صمود لا نهائي',waves:999,hp:1,rw:1,wp:ROUTES[Math.floor(Math.random()*ROUTES.length)]}}else{stage=MODE_STAGES[gameMode][i]}setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
+function playMode(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;if(gameMode==='survival'){stage={...MODE_STAGES.survival[0],n:'طور البقاء · ساحة الصمود',waves:999,hp:1,rw:1,wp:[]};pts=[];cum=[0];total=0;road=new Set()}else{stage=MODE_STAGES[gameMode][i];setMap(stage.wp)}$('lm').style.display='none';reset();fit();showPrep()}
 
 
 // Dedicated soldier row: select a unit, then place it on an unoccupied path tile.
