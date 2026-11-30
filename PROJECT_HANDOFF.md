@@ -49,7 +49,7 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 7. Update this file at each major milestone and produce a downloadable repository checkpoint after every 10 user messages that say “كمل شغل”.
 
 ## User collaboration / reporting rules
-- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 6/10 (four user messages saying “كمل شغل” have been received in this cycle).
+- The user explicitly requested a backup after every 10 messages saying “كمل شغل”. Current cycle count: 7/10 (this latest user message asking to continue is the seventh in the current cycle; three remain before the requested checkpoint).
 - At 10/10, create a durable GitHub checkpoint and provide the branch ZIP/archive link and a concise handoff report.
 - Work does not continue in the background after a response. Only report actions actually completed in the current session.
 - Be honest about build success versus real device/gameplay testing.
@@ -77,3 +77,12 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - The soldier loadout panel now displays the calculated stat preview for each class; added compact styling. Values are calculated from saved progression, so changing a specialization updates the displayed combat profile immediately.
 - Important limitation: this stat calculation is not yet connected to a playable Army battle loop because soldier deployment/combat remains disabled. Do not claim units are fighting or that these bonuses affect the existing tower-defense modes.
 - Commits: `e6cd82830437546de6fdf8edff67a5518d0eb07c` (logic), plus the following style commit.
+
+
+## Seventh work session — survival architecture recheck (2026-11-30)
+- Re-fetched the latest `game.js` from `ultra-update` before planning further implementation.
+- Confirmed Survival is still not map-free: `playMode()` selects a random `ROUTES[]`, calls `setMap(stage.wp)`, then opens the same four-defense `showPrep()` flow. `buildWorld()` paints the route and `update()` advances enemies along `pos(d,total)`. Therefore removing only the map screen or changing its label would not satisfy the user's request.
+- Confirmed Survival currently uses the tower-defense wave/spawn system and ends on life loss; it is endless in wave count but remains a route-defense mode. A genuinely mapless Survival requires a separate arena/enemy movement and targeting model, not a cosmetic edit to `playMode()`.
+- No gameplay code was changed in this audit: the next safe implementation should introduce a dedicated Survival arena state and movement/combat path, while preserving the existing map-based modes. Avoid claiming mapless Survival until that loop is implemented and tested.
+- Latest checked workflow: #125 succeeded for commit `7977f9170f39497703de10f9b4199fb8537d5218`; artifact `Jungle-Siege-APK-debug` exists (13,954,063 bytes). This is packaging verification only, not device/gameplay validation.
+- Current user-requested checkpoint counter: 7/10; create the durable checkpoint after three more user messages saying “كمل شغل”.
