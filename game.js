@@ -532,7 +532,7 @@ function claimDaily(id){
 }
 function claimDailyLogin(){
  ensureDailyRecord();const r=extra.dailyTasks;if(r.loginClaimed)return;
- r.loginClaimed=true;gems+=10;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();toast('💎 +10 جواهر لتسجيل الدخول');
+ r.loginClaimed=true;gems+=10;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();toast('💎 +10 جواهر لتسجيل الدخول');refreshAchievementBadges();
 }
 function dailyCard(a,level){
  const p=Math.min(a.target,dailyProgress(a.metric)),done=p>=a.target,claimed=!!extra.dailyTasks.claimed[a.id];
