@@ -97,7 +97,7 @@ function gemRoll(){let r=Math.random()*100,a=0;for(let i=0;i<6;i++){a+=GEM_W[i];
 function showOv(){const e=$('s');if(stageGems>0&&!stage.bonus)e.textContent+=' · 💎 ربحت '+stageGems;$('ov').style.display='flex'}
 function toast(t){const el=$('gemToast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
 const maxLives=()=>gameMode==='challenge'?2:gameMode==='boss'?5:10;
-let towers=[],enemies=[],shots=[],money=150,lives=10,wave=0,leaderCooldown=0,spawnQ=[],spawnT=0,active=false,speed=1,build=null,sel=null,mv=null,over=false,last=0,tm=0,intermissionTimer=0;
+let towers=[],enemies=[],shots=[],money=150,lives=10,lifeLostThisStage=false,wave=0,leaderCooldown=0,spawnQ=[],spawnT=0,active=false,speed=1,build=null,sel=null,mv=null,over=false,last=0,tm=0,intermissionTimer=0;
 let towerMeshes=new Map(),enemyMeshes=new Map(),shotMeshes=new Map(),tileMeshes=[],decor=[];
 const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function setMap(WP){const f=WP[0],l=WP[WP.length-1];const entry=f[0]===0?[-1,f[1]]:f[0]===COLS-1?[COLS,f[1]]:f[1]===0?[f[0],-1]:f[1]===ROWS-1?[f[0],ROWS]:[-1,f[1]];const exit=l[1]===ROWS-1?[l[0],ROWS]:l[1]===0?[l[0],-1]:l[0]===0?[-1,l[1]]:l[0]===COLS-1?[COLS,l[1]]:[l[0],ROWS];pts=[entry,...WP,exit].map(p=>[p[0]+.5,p[1]+.5]);cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));total=cum.at(-1);road=new Set();for(let i=1;i<WP.length;i++){const[a,b]=WP[i-1],[x,y]=WP[i],dx=Math.sign(x-a),dy=Math.sign(y-b);let cx=a,cy=b;while(cx!==x||cy!==y){road.add(cx+','+cy);cx+=dx;cy+=dy}road.add(x+','+y)}}
@@ -238,9 +238,9 @@ function fit(){
 }
 function placeHeart(){try{const h=$('heartHud');if(!h||!pts.length)return;const p=pts[pts.length-1],v=new THREE.Vector3(p[0],0,p[1]<0?.45:p[1]);camera.updateMatrixWorld(true);v.project(camera);const w=parseFloat(cv.style.width)||cv.clientWidth,hh=parseFloat(cv.style.height)||cv.clientHeight;let x=(v.x*.5+.5)*w,y=(-v.y*.5+.5)*hh;x=Math.max(34,Math.min(w-34,x));y=Math.max(16,Math.min(hh-16,y));h.style.left=x+'px';h.style.top=y+'px';const ls=$('leaderSkill');if(ls){if(x<w*.5){ls.style.left='auto';ls.style.right='8px'}else{ls.style.left='8px';ls.style.right='auto'}}}catch(e){}}
 window.addEventListener('resize',fit);
-function reset(){stageGems=0;towers=[];enemies=[];shots=[];soldiers=[];soldierMeshes.forEach(m=>{enemyGroup.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});soldierMeshes=[];unitBuild=null;bossRewarded=false;sessionKills=0;money=(stage.bonus||gameMode==='boss')?300:150;lives=maxLives();wave=0;leaderCooldown=0;spawnQ=[];spawnT=0;active=false;intermissionTimer=0;$('intermission').style.display='none';speed=1;build=null;sel=null;mv=null;over=false;$('ov').style.display='none';$('nw').classList.remove('speed-mode');$('nw').textContent='▶ بدء الجولة 1';buildWorld();ui()}
+function reset(){stageGems=0;lifeLostThisStage=false;towers=[];enemies=[];shots=[];soldiers=[];soldierMeshes.forEach(m=>{enemyGroup.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});soldierMeshes=[];unitBuild=null;bossRewarded=false;sessionKills=0;money=(stage.bonus||gameMode==='boss')?300:150;lives=maxLives();wave=0;leaderCooldown=0;spawnQ=[];spawnT=0;active=false;intermissionTimer=0;$('intermission').style.display='none';speed=1;build=null;sel=null;mv=null;over=false;$('ov').style.display='none';$('nw').classList.remove('speed-mode');$('nw').textContent='▶ بدء الجولة 1';buildWorld();ui()}
 function startWave(){if(active||over)return;jsSound('wave');intermissionTimer=0;$('intermission').style.display='none';fit();wave++;{const rp=$('wv').parentElement;if(rp){rp.classList.remove('pop');void rp.offsetWidth;rp.classList.add('pop')}}spawnQ=[];if(stage.bonus){const n=9+wave*5;for(let i=0;i<n;i++)spawnQ.push(10+Math.floor(Math.random()*13));spawnQ.push(23);if(wave===stage.waves)spawnQ.push(23,22,22);active=true;spawnT=0;ui();return}const unlocked=Math.min(ET.length-(gameMode==='boss'?1:0),4+Math.floor((si+1)/2));const count=7+wave*2+Math.floor(si/4);for(let i=0;i<count;i++){let k;if(i===count-1&&(wave%3===0||wave===stage.waves))k=Math.min(23,Math.floor(si/2)+5);else if(i%7===6)k=Math.floor(Math.random()*Math.min(unlocked,16));else k=Math.floor(Math.random()*unlocked);spawnQ.push(k)}if(wave===stage.waves&&gameMode!=='boss'){spawnQ.push(Math.min(23,Math.floor(si/2)+5));if(si>=15)spawnQ.push(23);if(gameMode==='campaign'&&(si+1)%10===0)spawnQ.push(23)}if(gameMode==='boss')spawnQ.push(23);active=true;spawnT=0;ui()}
-function end(win){$('gm').textContent='خريطة المستويات';jsSound(win?'win':'lose');over=true;saveMeta();if(win){extra.ach.wins=(extra.ach.wins||0)+1;if(lives===maxLives())extra.ach.clean=(extra.ach.clean||0)+1;extra.coins+=25+Math.floor((si+1)/5)*5;extra.unitPoints=(extra.unitPoints||0)+((stage.bonus||gameMode==='boss')?3:1);saveExtra();saveMeta();refreshHomeProfile();toast((stage.bonus||gameMode==='boss')?'🏆 +3 نقاط تطوير للجنود':'🏆 +1 نقطة تطوير للجنود')}const next=$('next');
+function end(win){$('gm').textContent='خريطة المستويات';jsSound(win?'win':'lose');over=true;saveMeta();if(win){bumpDailyOnly('wins');if(gameMode==='campaign'&&!stage.bonus){extra.ach.wins=(extra.ach.wins||0)+1;bumpAchievement('campaignWins');markUniqueAchievement('campaign',si)}else if(gameMode==='boss')markUniqueAchievement('boss',si);else if(gameMode==='challenge')markUniqueAchievement('challenge',si);if(!lifeLostThisStage){extra.ach.clean=(extra.ach.clean||0)+1;bumpAchievement('noDamageWins')}extra.coins+=25+Math.floor((si+1)/5)*5;extra.unitPoints=(extra.unitPoints||0)+((stage.bonus||gameMode==='boss')?3:1);saveExtra();saveMeta();refreshHomeProfile();toast((stage.bonus||gameMode==='boss')?'🏆 +3 نقاط تطوير للجنود':'🏆 +1 نقطة تطوير للجنود')}const next=$('next');
  if(gameMode==='survival'){extra.coins+=Math.max(10,wave*4);saveExtra();{const sb=modeProgress.survBest=modeProgress.survBest||{};if(wave>(sb[si]||0))sb[si]=wave;if(wave>=10&&Number(modeProgress.survival||0)<si+1)modeProgress.survival=si+1;saveModeProgress()}$('t').textContent='انتهى طور البقاء';$('s').textContent='صمدت '+wave+' جولة · مكافأتك '+Math.max(10,wave*4)+' عملة إضافية'+(wave>=10?' · انفتحت المنطقة التالية ✅':' · اصمد 10 جولات لتفتح المنطقة التالية');$('next').style.display='none';showOv();ui();return}if(gameMode!=='campaign'){if(win&&Number(modeProgress[gameMode]||0)<si+1){modeProgress[gameMode]=si+1;saveModeProgress()}const max=MODE_STAGES[gameMode].length-1;$('t').textContent=win?'انتصار في '+stage.n+'!':'انتهت المحاولة';$('s').textContent=win?(si<max?'انفتحت المرحلة التالية ضمن هذا الطور.':'أنهيت جميع مراحل هذا الطور!'):(gameMode==='challenge'&&lives<=0?'نفدت القلوب الاثنين في طور التحدي. جرّب توزيعاً أفضل ثم أعد المحاولة.':'وصلت للجولة '+wave+'؛ جرّب توزيعاً أفضل ثم أعد المحاولة.');$('next').style.display=win&&si<max?'block':'none';$('next').onclick=()=>playMode(Math.min(si+1,max));$('gm').textContent='خريطة '+({challenge:'التحدي',boss:'الزعماء'}[gameMode]||'البقاء');showOv();ui();return}if(stage.bonus){let reward=0;if(win&&!bonusDone.includes(stage.k)){reward=30+Math.floor(Math.random()*41);gems+=reward;bonusDone.push(stage.k);saveMeta()}
   $('t').textContent=win?'هزمت الوحوش! 👹':'انتهت المحاولة';
   $('s').textContent=win?(reward?'ربحت '+(reward+stageGems)+' 💎':'سبق أن أنهيتها؛ الجائزة تُمنح مرة واحدة فقط.'):'الوحوش كانت أقوى. يمكنك المحاولة مرة أخرى أو متابعة المستويات.';
@@ -256,9 +256,9 @@ function useLeaderSkill(){
  if(over||$('lm').style.display==='flex'||leaderCooldown>0)return;
  const targets=enemies.filter(e=>!e.dead);
  if(!targets.length){$('hint').textContent='لا يوجد أعداء حالياً؛ احتفظ بقدرة القائد للجولة القادمة';return}
- for(const e of targets){e.hp-=Math.max(24,ET[e.k].hp*.42);e.heroSlow=2.2;if(e.hp<=0)e.dead=true}
+ for(const e of targets){e.hp-=Math.max(24,ET[e.k].hp*.42);e.heroSlow=2.2;if(e.hp<=0&&!e.dead){e.dead=true;bumpAchievement('kills');if(e.isBoss)bumpAchievement('bossKills')}}
  const defeated=targets.filter(e=>e.dead).length;
- money+=defeated*4;
+ money+=defeated*4;if(defeated)bumpAchievement('goldCollected',defeated*4);
  leaderCooldown=22;
  $('hint').textContent='⚔️ ضربة القائد! أصابت '+targets.length+' أعداء وأبطأتهم';
  ui();draw3d();
@@ -281,7 +281,7 @@ function update(dt){
  if((cfg.ability==='regen'||e.isBoss)&&e.hp<e.max){const healRate=e.isBoss?(gameMode==='boss'?.008:.018):.035;e.hp=Math.min(e.max,e.hp+e.max*healRate*dt)}
  if(e.isBoss&&e.shieldHp<=0&&e.t-(e.bossHeal||0)>(gameMode==='boss'?18:14)){e.bossHeal=e.t;e.shieldHp=e.max*(gameMode==='boss'?.04:.08)}
  if(cfg.ability==='heal'&&e.t-(e.healT||0)>1.2){e.healT=e.t;for(const other of enemies)if(other!==e&&!other.dead&&Math.hypot(other.x-e.x,other.y-e.y)<1.8)other.hp=Math.min(other.max,other.hp+other.max*.08)}
- if(e.d>=total&&!e.dead){e.dead=true;lives-=cfg.ability==='bomb'?2:1;ui();if(lives<=0||false){end(false);return}}
+ if(e.d>=total&&!e.dead){e.dead=true;lives-=cfg.ability==='bomb'?2:1;lifeLostThisStage=true;ui();if(lives<=0||false){end(false);return}}
  }
  soldiers=soldiers.filter(u=>!u.dead);
  soldierMeshes=soldiers.map(u=>u.mesh).filter(Boolean);
@@ -291,13 +291,13 @@ function update(dt){
  for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-u.x-.5,e.y-u.y-.5);if(d<=cfg.range&&d<bd){bd=d;target=e}}
  if(target&&u.cd<=0){shots.push({x:u.x+.5,y:u.y+.5,e:target,dmg:cfg.dmg*(1+(lv-1)*.22),spl:false,c:u.type==='archer'?0xffd166:0x9ce6b3,l:lv,k:99});u.cd=cfg.rate/(1+(lv-1)*.1)}
  }
- for(const b of shots){if(b.e.dead){b.gone=true;continue}const dx=b.e.x-b.x,dy=b.e.y-b.y,d=Math.hypot(dx,dy),m=9*dt;if(d<=m){const hit=b.spl?enemies.filter(e=>!e.dead&&Math.hypot(e.x-b.e.x,e.y-b.e.y)<=(b.k===11?1.65:1.25)):[b.e];for(const e of hit){let damage=b.dmg,cfg=ET[e.k];if(cfg.ability==='armor')damage*=.58;if(cfg.ability==='evasive')damage*=.78;if(cfg.ability==='shield'&&e.shieldHp>0){const blocked=Math.min(e.shieldHp,damage*.65);e.shieldHp-=blocked;damage-=blocked}if(enemies.some(o=>o!==e&&!o.dead&&ET[o.k].ability==='protect'&&Math.hypot(o.x-e.x,o.y-e.y)<1.65))damage*=.68;e.hp-=damage;if(e.hp<=0&&!e.dead){e.dead=true;money+=Math.round(cfg.rew*stage.rw);sessionKills++;extra.ach.kills=(extra.ach.kills||0)+1;if(e.isBoss&&!bossRewarded){bossRewarded=true;gems+=25;stageGems+=25;money+=100;extra.ach.boss=(extra.ach.boss||0)+1;toast('👑 هزمت الزعيم! +25 💎 +100 🪙');saveMeta();saveExtra()}if(cfg.ability==='split'&&!e.splitDone){e.splitDone=true;for(let j=0;j<2;j++)enemies.push({k:j,d:Math.max(0,e.d-.12),hp:ET[j].hp*.65,max:ET[j].hp*.65,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='summon'){for(let j=0;j<2;j++)enemies.push({k:1,d:Math.max(0,e.d-.18),hp:ET[1].hp,max:ET[1].hp,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='gold')money+=15;ui()}}b.gone=true}else{b.x+=dx/d*m;b.y+=dy/d*m}}
- enemies=enemies.filter(e=>!e.dead);shots=shots.filter(b=>!b.gone);if(active&&!spawnQ.length&&!enemies.length){active=false;money+=25+wave*6;const gg=gemRoll();gems+=gg;stageGems+=gg;saveMeta();jsSound('gem');toast('✅ انتهت الجولة '+wave);if(wave>=stage.waves){$('intermission').style.display='none';end(true)}else{intermissionTimer=15;$('intermission').style.display='flex';renderSoldierDeck();updateIntermission();fit()}ui()}
+ for(const b of shots){if(b.e.dead){b.gone=true;continue}const dx=b.e.x-b.x,dy=b.e.y-b.y,d=Math.hypot(dx,dy),m=9*dt;if(d<=m){const hit=b.spl?enemies.filter(e=>!e.dead&&Math.hypot(e.x-b.e.x,e.y-b.e.y)<=(b.k===11?1.65:1.25)):[b.e];for(const e of hit){let damage=b.dmg,cfg=ET[e.k];if(cfg.ability==='armor')damage*=.58;if(cfg.ability==='evasive')damage*=.78;if(cfg.ability==='shield'&&e.shieldHp>0){const blocked=Math.min(e.shieldHp,damage*.65);e.shieldHp-=blocked;damage-=blocked}if(enemies.some(o=>o!==e&&!o.dead&&ET[o.k].ability==='protect'&&Math.hypot(o.x-e.x,o.y-e.y)<1.65))damage*=.68;e.hp-=damage;if(e.hp<=0&&!e.dead){e.dead=true;money+=Math.round(cfg.rew*stage.rw);sessionKills++;extra.ach.kills=(extra.ach.kills||0)+1;bumpAchievement('kills');bumpAchievement('goldCollected',Math.round(cfg.rew*stage.rw));if(e.isBoss&&!bossRewarded){bossRewarded=true;gems+=25;stageGems+=25;money+=100;extra.ach.boss=(extra.ach.boss||0)+1;bumpAchievement('bossKills');bumpAchievement('goldCollected',100);toast('👑 هزمت الزعيم! +25 💎 +100 🪙');saveMeta();saveExtra()}if(cfg.ability==='split'&&!e.splitDone){e.splitDone=true;for(let j=0;j<2;j++)enemies.push({k:j,d:Math.max(0,e.d-.12),hp:ET[j].hp*.65,max:ET[j].hp*.65,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='summon'){for(let j=0;j<2;j++)enemies.push({k:1,d:Math.max(0,e.d-.18),hp:ET[1].hp,max:ET[1].hp,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='gold'){money+=15;bumpAchievement('goldCollected',15);}ui()}}b.gone=true}else{b.x+=dx/d*m;b.y+=dy/d*m}}
+ enemies=enemies.filter(e=>!e.dead);shots=shots.filter(b=>!b.gone);if(active&&!spawnQ.length&&!enemies.length){active=false;money+=25+wave*6;bumpAchievement('goldCollected',25+wave*6);bumpAchievement('wavesCleared');const gg=gemRoll();gems+=gg;stageGems+=gg;saveMeta();jsSound('gem');toast('✅ انتهت الجولة '+wave);if(wave>=stage.waves){$('intermission').style.display='none';end(true)}else{intermissionTimer=15;$('intermission').style.display='flex';renderSoldierDeck();updateIntermission();fit()}ui()}
 }
 function draw3d(){syncTowerMeshes();syncEnemyMeshes();syncShotMeshes();soldiers.forEach((u,i)=>{if(soldierMeshes[i]){soldierMeshes[i].position.x=u.x+.5;soldierMeshes[i].position.z=u.y+.5;soldierMeshes[i].rotation.y=Math.sin(tm*3+i)*.08;const ratio=Math.max(0,Math.min(1,u.hp/u.max));if(u.hpBarFill){u.hpBarFill.scale.x=.52*ratio;u.hpBarFill.position.x=-(.52*(1-ratio))/2;u.hpBarFill.material.color.setHex(ratio>.5?0x37d8f4:ratio>.22?0x6cbcff:0x987bff)}}});for(const [t,g] of towerMeshes){g.rotation.y=(t.aim||0);g.userData.rangeRing.visible=t===sel;g.userData.rangeRing.scale.set(TT[t.k].r,TT[t.k].r,1);const marker=g.userData.marker;marker.visible=t===sel||t===mv;if(t===sel){marker.material.color.setHex(0x6cf0c4);marker.scale.setScalar(1.03+Math.sin(tm*4)*.025)}else if(t===mv){marker.material.color.setHex(0xffd166)}}for(const [e,g] of enemyMeshes){g.position.set(e.x,0,e.y);g.rotation.y=Math.sin(tm*3+e.d)*.12;if(ET[e.k].ability==='stealth')g.visible=e.t%4<2.2;else g.visible=true;if(ET[e.k].ability==='shield')g.scale.setScalar(e.shieldHp>0?1.04:1);if(e.isBoss){g.scale.setScalar(1.48);g.rotation.y=Math.sin(tm*1.7)*.2;}const ratio=Math.max(0,e.hp/e.max);g.userData.hp.scale.x=Math.max(.01,.56*ratio);g.userData.hp.position.x=-(.56*(1-ratio))/2;g.userData.hp.material.color.setHex(ratio>.5?0x60e08a:ratio>.25?0xffd166:0xff7185)}for(const [b,g] of shotMeshes){g.position.set(b.x,.48,b.y);g.position.y=.42+Math.sin(tm*15+b.x)*.04}renderer.render(scene,camera)}
-function ui(){renderSoldierDeck();const skill=$('leaderSkill');if(skill){skill.disabled=leaderCooldown>0;skill.textContent=leaderCooldown>0?'⚔️ القائد '+Math.ceil(leaderCooldown)+'ث':'⚔️ ضربة القائد'}$('lv').textContent=lives;$('wv').textContent=wave>0?'جولة '+wave:'';{const rp=$('wv').parentElement;if(rp)rp.style.display=wave>0?'':'none'}$('mn').textContent=Math.floor(money);$('gemCount').textContent=gems;if($('homeGems'))$('homeGems').textContent=gems;TT.forEach((t,i)=>{const b=$('tower-'+i);if(b){b.classList.toggle('on',build===i);b.disabled=money<t.cost&&build!==i;if(window.__jungleChosenTowers){const allowed=window.__jungleChosenTowers.includes(i);b.classList.toggle('tower-hidden',!allowed);b.hidden=!allowed;b.style.display=allowed?'':'none';}else{b.hidden=false;b.style.display='';}}});$('nw').style.display=active?'none':'block';$('nw').textContent=intermissionTimer>0?'▶ بدء الجولة التالية':'▶ بدء الجولة '+(wave+1);$('nw').title=stage.bonus?'مرحلة الوحش':stage.n;const speeds=$('speedChoices');if(speeds){speeds.style.display=active?'flex':'none';speeds.querySelectorAll('[data-speed]').forEach(b=>{b.classList.toggle('selected',Number(b.dataset.speed)===speed)})}$('hint').textContent=active?'الجولة شغّالة — يمكنك بناء الدفاعات وتطويرها أثناء الهجوم':'اختر دفاعًا ثم اضغط على خانة أرض فاضية بجانب الطريق';$('nw').disabled=over;const s=$('sel');if(mv){s.innerHTML='<span>اضغط على خانة أرض فاضية لنقل البرج</span><button id="cx">إلغاء</button>';$('cx').onclick=()=>{mv=null;ui();draw3d()}}else if(sel){const c=upCost(sel),max=sel.l>=5;s.innerHTML='<span>'+TT[sel.k].n+' · المستوى '+sel.l+'</span><button class="upgrade" id="up" '+(max||money<c?'disabled':'')+'>'+(max?'أعلى مستوى':'ترقية '+c+' 🪙')+'</button><button class="move" id="mv">نقل</button><button class="sell" id="sl">بيع +'+Math.floor(sel.inv/2)+' 🪙</button>';$('up').onclick=()=>{if(sel&&sel.l<5&&money>=c){money-=c;sel.inv+=c;sel.l++;syncTowerMeshes();ui();draw3d()}};$('mv').onclick=()=>{mv=sel;build=null;ui();draw3d()};$('sl').onclick=()=>{money+=Math.floor(sel.inv/2);towers=towers.filter(q=>q!==sel);sel=null;syncTowerMeshes();ui();draw3d()}}else s.innerHTML='<span>'+(build!==null?'اضغط على خانة فاضية لبناء '+TT[build].n:'الدفاعات بالأعلى · الجنود على المسار · طوّر الأبراج بالذهب حتى المستوى الخامس')+'</span>';syncTowerMeshes()}
+function ui(){renderSoldierDeck();const skill=$('leaderSkill');if(skill){skill.disabled=leaderCooldown>0;skill.textContent=leaderCooldown>0?'⚔️ القائد '+Math.ceil(leaderCooldown)+'ث':'⚔️ ضربة القائد'}$('lv').textContent=lives;$('wv').textContent=wave>0?'جولة '+wave:'';{const rp=$('wv').parentElement;if(rp)rp.style.display=wave>0?'':'none'}$('mn').textContent=Math.floor(money);$('gemCount').textContent=gems;if($('homeGems'))$('homeGems').textContent=gems;TT.forEach((t,i)=>{const b=$('tower-'+i);if(b){b.classList.toggle('on',build===i);b.disabled=money<t.cost&&build!==i;if(window.__jungleChosenTowers){const allowed=window.__jungleChosenTowers.includes(i);b.classList.toggle('tower-hidden',!allowed);b.hidden=!allowed;b.style.display=allowed?'':'none';}else{b.hidden=false;b.style.display='';}}});$('nw').style.display=active?'none':'block';$('nw').textContent=intermissionTimer>0?'▶ بدء الجولة التالية':'▶ بدء الجولة '+(wave+1);$('nw').title=stage.bonus?'مرحلة الوحش':stage.n;const speeds=$('speedChoices');if(speeds){speeds.style.display=active?'flex':'none';speeds.querySelectorAll('[data-speed]').forEach(b=>{b.classList.toggle('selected',Number(b.dataset.speed)===speed)})}$('hint').textContent=active?'الجولة شغّالة — يمكنك بناء الدفاعات وتطويرها أثناء الهجوم':'اختر دفاعًا ثم اضغط على خانة أرض فاضية بجانب الطريق';$('nw').disabled=over;const s=$('sel');if(mv){s.innerHTML='<span>اضغط على خانة أرض فاضية لنقل البرج</span><button id="cx">إلغاء</button>';$('cx').onclick=()=>{mv=null;ui();draw3d()}}else if(sel){const c=upCost(sel),max=sel.l>=5;s.innerHTML='<span>'+TT[sel.k].n+' · المستوى '+sel.l+'</span><button class="upgrade" id="up" '+(max||money<c?'disabled':'')+'>'+(max?'أعلى مستوى':'ترقية '+c+' 🪙')+'</button><button class="move" id="mv">نقل</button><button class="sell" id="sl">بيع +'+Math.floor(sel.inv/2)+' 🪙</button>';$('up').onclick=()=>{if(sel&&sel.l<5&&money>=c){money-=c;sel.inv+=c;sel.l++;bumpAchievement('towerUpgrades');if(sel.l===5)bumpAchievement('maxTower');syncTowerMeshes();ui();draw3d()}};$('mv').onclick=()=>{mv=sel;build=null;ui();draw3d()};$('sl').onclick=()=>{money+=Math.floor(sel.inv/2);towers=towers.filter(q=>q!==sel);sel=null;syncTowerMeshes();ui();draw3d()}}else s.innerHTML='<span>'+(build!==null?'اضغط على خانة فاضية لبناء '+TT[build].n:'الدفاعات بالأعلى · الجنود على المسار · طوّر الأبراج بالذهب حتى المستوى الخامس')+'</span>';syncTowerMeshes()}
 function cellFromEvent(ev){const r=cv.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-(((ev.clientY-r.top)/r.height)*2-1);raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();if(!raycaster.ray.intersectPlane(groundPlane,hit))return{x:-1,y:-1};return{x:Math.floor(hit.x),y:Math.floor(hit.z)}}
-cv.addEventListener('pointerdown',ev=>{ev.preventDefault();try{audioCtx();jsAudioPanel()}catch(e){}if(over||$('lm').style.display==='flex')return;const {x,y}=cellFromEvent(ev);if(x<0||x>=COLS||y<0||y>=ROWS)return;if(unitBuild){if(road.has(x+','+y)&&!towers.some(q=>q.x===x&&q.y===y)&&!soldiers.some(q=>q.x===x&&q.y===y))placeUnit(unitBuild,x,y);return}const t=towers.find(t=>t.x===x&&t.y===y);if(mv){if(!t&&!road.has(x+','+y)){mv.x=x;mv.y=y;mv.pop=1}sel=mv;mv=null;ui();draw3d();return}if(t){sel=t;jsSound('select');build=null}else if(build!==null&&!road.has(x+','+y)&&money>=TT[build].cost){money-=TT[build].cost;jsSound('build');const n={x,y,k:build,l:1,cd:0,inv:TT[build].cost,aim:0};towers.push(n);sel=null;build=null;syncTowerMeshes();draw3d()}else sel=null;ui();draw3d()});
+cv.addEventListener('pointerdown',ev=>{ev.preventDefault();try{audioCtx();jsAudioPanel()}catch(e){}if(over||$('lm').style.display==='flex')return;const {x,y}=cellFromEvent(ev);if(x<0||x>=COLS||y<0||y>=ROWS)return;if(unitBuild){if(road.has(x+','+y)&&!towers.some(q=>q.x===x&&q.y===y)&&!soldiers.some(q=>q.x===x&&q.y===y))placeUnit(unitBuild,x,y);return}const t=towers.find(t=>t.x===x&&t.y===y);if(mv){if(!t&&!road.has(x+','+y)){mv.x=x;mv.y=y;mv.pop=1}sel=mv;mv=null;ui();draw3d();return}if(t){sel=t;jsSound('select');build=null}else if(build!==null&&!road.has(x+','+y)&&money>=TT[build].cost){money-=TT[build].cost;jsSound('build');const n={x,y,k:build,l:1,cd:0,inv:TT[build].cost,aim:0};towers.push(n);bumpAchievement('towersBuilt');sel=null;build=null;syncTowerMeshes();draw3d()}else sel=null;ui();draw3d()});
 const towerDeck=$('towerDeck');TT.forEach((t,i)=>{const b=document.createElement('button');b.id='tower-'+i;b.innerHTML='<span class="ico">'+t.icon+'</span><span>'+t.n+'</span><span class="sub">'+t.cost+' 🪙</span>';b.onclick=()=>{build=build===i?null:i;sel=null;mv=null;ui();draw3d()};towerDeck.appendChild(b)});$('nw').onclick=()=>{if(over||active)return;startWave()};document.querySelectorAll('#speedChoices [data-speed]').forEach(b=>b.onclick=()=>{speed=Math.max(1,Math.min(5,Number(b.dataset.speed)||1));ui()});$('go').onclick=()=>gameMode!=='campaign'?playMode(si):(stage.bonus?playBonus(stage.k):play(si));$('mb').onclick=openMap;$('closeMap').onclick=closeMapScreen;$('leaveToHome').textContent='🏠 العودة إلى الرئيسية';$('leaveToHome').onclick=()=>{$('lm').style.display='none';active=false;intermissionTimer=0;speed=1;inGame=false;refreshHomeProfile();$('splash').style.display='flex';};$('gm').onclick=()=>{openMap();$('leaveToHome').textContent='🏠 العودة إلى الرئيسية';};
 let inGame=false;
 function closeMapScreen(){$('lm').style.display='none';if(!inGame){refreshHomeProfile();$('splash').style.display='flex'}}
@@ -317,13 +317,13 @@ let chosenTowers=new Set(), boughtAbilities=new Set();
 const abilityCosts=[5,6,4,5], abilityNames=['❄️ جليد','☄️ نيزك','💚 علاج','⚡ صاعقة'];
 function useAbility(i){
  if(over||!abilityStock[i]||$('lm').style.display==='flex')return;
- const kill=e=>{if(!e.dead){e.dead=true;money+=Math.round(ET[e.k].rew*stage.rw)}};
+ const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
  const hurt=d=>enemies.forEach(e=>{if(e.dead)return;e.hp-=d;if(e.hp<=0)kill(e)});
  if(i===0){if(!enemies.length)return;enemies.forEach(e=>{e.heroSlow=4.5})}
  else if(i===1){if(!enemies.length)return;hurt(80)}
  else if(i===2){if(lives>=maxLives())return;lives=Math.min(maxLives(),lives+3)}
  else{if(!enemies.length)return;hurt(45)}
- jsSound('ability');abilityStock[i]--;saveMeta();renderAbilityBar();ui();draw3d()}
+ jsSound('ability');bumpAchievement('abilitiesUsed');abilityStock[i]--;saveMeta();renderAbilityBar();ui();draw3d()}
 function renderAbilityBar(){const bar=$('abilityBar');bar.innerHTML='';abilityNames.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n+' ×'+abilityStock[i];b.disabled=!abilityStock[i];b.onclick=()=>useAbility(i);bar.appendChild(b)});bar.style.display=abilityStock.some(n=>n>0)?'flex':'none'}
 function renderPrep(){const grid=$('prepTowers');grid.innerHTML='';TT.forEach((t,i)=>{const b=document.createElement('button');b.className=chosenTowers.has(i)?'chosen':'';b.innerHTML=`<span style="font-size:21px">${t.icon}</span><br>${t.n}<br><small>${t.cost} 🪙</small>`;b.onclick=()=>{if(chosenTowers.has(i))chosenTowers.delete(i);else if(chosenTowers.size<4)chosenTowers.add(i);else{$('prepCount').textContent='اختر 4 فقط؛ شيل واحد أولًا';return}renderPrep()};grid.appendChild(b)});$('prepCount').textContent=`الدفاعات المختارة: ${chosenTowers.size} / 4`;$('prepMoney').textContent='💎 جواهرك: '+gems;document.querySelectorAll('#prepAbilities button').forEach((b,i)=>{b.innerHTML=abilityNames[i]+'<br><small>'+abilityCosts[i]+' 💎 · عندك '+abilityStock[i]+'</small>';b.classList.toggle('bought',abilityStock[i]>0)})}
 function showPrep(){window.__jungleChosenTowers=null;TT.forEach((t,i)=>{const b=$('tower-'+i);if(b){b.hidden=false;b.style.display='';b.classList.remove('tower-hidden')}});chosenTowers=new Set([0,1,2,3]);document.querySelector('#prep p').textContent=stage.bonus?'👹 مرحلة الوحش: اختر 4 دفاعات، وتبدأ بـ 300 ذهبية.':gameMode==='boss'?'👑 وضع الزعماء: 5 أشواط، 5 قلوب، وتبدأ بـ 300 ذهبية.':'اختر 4 دفاعات فقط. تبدأ كل مباراة بـ 150 ذهبية.';renderPrep();$('prep').style.display='block'}
@@ -350,7 +350,7 @@ function placeUnit(type,x,y){
  if(money<cost){toast('الذهب لا يكفي لشراء الجندي');return false}
  if(!road.has(x+','+y)){toast('الجنود يجب أن يتمركزوا على مسار الأعداء');return false}
  if(towers.some(q=>q.x===x&&q.y===y)||soldiers.some(q=>q.x===x&&q.y===y)){toast('هذا المكان مشغول');return false}
- money-=cost;jsSound('buy');
+ money-=cost;jsSound('buy');bumpAchievement('soldiersBought');
  const lv=extra.unitLevels[type]||1,scale=1+(lv-1)*.22;
  const unit={type,x,y,cd:0,hp:cfg.hp*scale,max:cfg.hp*scale,level:lv,dead:false};
  soldiers.push(unit);
@@ -375,18 +375,207 @@ function unitUpgradePanel(){
   const benefits=['مقاتل يدافع عن المسارات','زيادة الصحة','زيادة الضرر','زيادة سرعة الهجوم','تحسينات إضافية'];
   showPanel('🪖 تطوير الجنود',`<div class="unitUpgradeHero"><div class="unitHeroArt">${cfg.icon}</div><div class="unitHeroText"><strong>${cfg.name}</strong><small>جنود ${cfg.name} يقاتلون على المسار ويتصدون للأعداء.</small></div></div><div class="unitPointsCard"><span>⭐ نقاط التطوير المتاحة</span><strong>${extra.unitPoints}</strong></div><div class="unitUpgradeCards">${Object.entries(UNIT).map(([k,v])=>{const n=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1));return `<button class="unitUpgradeChoice ${k===chosen?'active':''}" data-choice="${k}"><span class="unitChoiceIcon">${v.icon}</span><b>${v.name}</b><small>المستوى ${n}/5</small>${n>=5?'<em>MAX</em>':''}</button>`}).join('')}</div><div class="unitLevelTrack">${[1,2,3,4,5].map(n=>`<div class="unitLevelCard ${n<=lv?'reached':''} ${n===lv?'current':''}"><div class="unitLevelIcon">${cfg.icon}</div><b>المستوى ${n}</b><small>${n===lv?'(حالي)':n<lv?'مكتمل':'+'+(n-lv)+' ترقية'}</small></div>`).join('')}</div><div class="unitUpgradeInfo"><b>تطوير ${cfg.name}</b><p>${next?'كل ترقية تزيد من قوة الجندي (الصحة والضرر وسرعة الهجوم).':'وصل هذا الجندي إلى أقصى مستوى.'}</p><small>المستوى ${lv} من 5</small></div><button id="unitUpgradeBuy" class="unitUpgradeBuy" ${can?'':'disabled'}>${lv>=5?'🏆 المستوى الأقصى':can?'⬆ ترقية إلى المستوى '+(lv+1)+' · (1 ⭐)':'⭐ تحتاج نقطة تطوير'}</button><p class="extraNote unitUpgradeFoot">التطوير دائم ويعمل في جميع أطوار اللعب. تحصل على نقطة عند الفوز بالمراحل و3 نقاط عند الفوز بمرحلة الوحش.</p>`);
   $('extraBody').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{chosen=b.dataset.choice;window.__jsChosenUnit=chosen;render()});
-  const buy=$('unitUpgradeBuy');if(buy)buy.onclick=()=>{if(lv>=5||extra.unitPoints<1)return;jsSound('upgrade');extra.unitPoints--;extra.unitLevels[chosen]=lv+1;saveExtra();render();toast('⭐ تم تطوير '+cfg.name+' إلى المستوى '+(lv+1))};
+  const buy=$('unitUpgradeBuy');if(buy)buy.onclick=()=>{if(lv>=5||extra.unitPoints<1)return;jsSound('upgrade');extra.unitPoints--;extra.unitLevels[chosen]=lv+1;bumpAchievement('soldierUpgrades');saveExtra();render();toast('⭐ تم تطوير '+cfg.name+' إلى المستوى '+(lv+1))};
  };
  window.__jsChosenUnit=chosen;render();
 }
 
 function modesPanel(){showPanel('🎮 أوضاع اللعب الأخرى',`<p class="extraNote">اختر طوراً مستقلاً عن خريطة المستويات.</p><div class="extraRow"><span>🌊 البقاء <small>جولات لا نهائية؛ تنتهي عند نفاد القلعة</small></span><button data-mode="survival">اختيار</button></div><div class="extraRow"><span>🎯 التحدي <small>تبدأ بقلبين؛ تنتهي المحاولة عند نفادهما</small></span><button data-mode="challenge">اختيار</button></div><div class="extraRow"><span>👑 الزعماء <small>مواجهة زعيم في نهاية كل جولة</small></span><button data-mode="boss">اختيار</button></div><p class="extraNote">الطور المحدد حالياً: ${{survival:'البقاء',challenge:'التحدي',boss:'الزعماء',campaign:'وضع المستويات'}[gameMode]}</p>`);$('extraBody').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{gameMode=b.dataset.mode;$('extraPanel').classList.remove('open');toast('تم اختيار طور '+({survival:'البقاء',challenge:'التحدي',boss:'الزعماء'}[gameMode]));panelFromHome=false;if(gameMode==='survival')playMode(0);else openMap()})}
 
-function achHub(){showPanel('🏆 الإنجازات',`<button class="hubBtn" id="hubBig"><i>🏆</i><span>الإنجازات الكبرى<small>القتل والانتصارات والزعماء</small></span></button><button class="hubBtn" id="hubDaily"><i>📅</i><span>الإنجازات اليومية<small>مكافأة الدخول اليومية</small></span></button>`);$('hubBig').onclick=achBig;$('hubDaily').onclick=achDaily}
-function achBig(){showPanel('🏆 الإنجازات الكبرى',`<p class="extraNote">القتل: ${extra.ach.kills||0} · الانتصارات: ${extra.ach.wins||0} · الزعماء: ${extra.ach.boss||0} · انتصارات بلا خسارة: ${extra.ach.clean||0}</p><div class="extraRow"><span>⚔️ اقتل 100 عدو <small>${Math.min(100,extra.ach.kills||0)}/100</small></span><button data-ach="kills" ${extra.claimed.kills?'disabled':''}>${extra.claimed.kills?'تم الاستلام':'استلام 100 🪙'}</button></div><div class="extraRow"><span>🏰 اربح 5 مراحل <small>${Math.min(5,extra.ach.wins||0)}/5</small></span><button data-ach="wins" ${extra.claimed.wins?'disabled':''}>${extra.claimed.wins?'تم الاستلام':'استلام 8 💎'}</button></div><div class="extraRow"><span>👑 اهزم 3 زعماء <small>${Math.min(3,extra.ach.boss||0)}/3</small></span><button data-ach="boss" ${extra.claimed.boss?'disabled':''}>${extra.claimed.boss?'تم الاستلام':'استلام 15 💎'}</button></div><div class="extraRow"><span></span><button id="achBack">رجوع</button></div>`);$('extraBody').querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{const k=b.dataset.ach,need={kills:100,wins:5,boss:3}[k];if((extra.ach[k]||0)<need)return toast('لم يكتمل الإنجاز بعد');if(extra.claimed[k])return;extra.claimed[k]=true;if(k==='kills')extra.coins+=100;else gems+=k==='wins'?8:15;saveExtra();saveMeta();refreshHomeProfile();achBig()});$('achBack').onclick=achHub}
-function achDaily(){const today=new Date().toISOString().slice(0,10),daily=extra.daily===today;showPanel('📅 الإنجازات اليومية',`<div class="extraRow"><span>📅 مكافأة الدخول اليومية <small>${daily?'تم استلامها اليوم':'متاحة الآن'}</small></span><button id="dailyClaim" ${daily?'disabled':''}>استلام 20 🪙 + 3 💎</button></div><div class="extraRow"><span></span><button id="achBack">رجوع</button></div>`);$('dailyClaim').onclick=()=>{if(extra.daily===today)return;extra.daily=today;extra.coins+=20;gems+=3;saveExtra();saveMeta();refreshHomeProfile();achDaily()};$('achBack').onclick=achHub}
-$('openShop').onclick=shopPanel;$('openUnits').onclick=unitsPanel;$('openModes').onclick=modesPanel;$('openTasks').onclick=achHub;
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;tm=ts/1000;if(!over&&$('lm').style.display!=='flex')update(dt);draw3d()}
+// === Daily + lifetime achievements (v0.0.4) ===
+// Definitions are intentionally data-driven so the first milestones can be rebalanced later.
+const DAILY_POOL={
+easy:[
+{id:'d_e1',name:'بداية المعركة',desc:'العب مرحلة واحدة',metric:'wins',target:1,reward:3},
+{id:'d_e2',name:'صياد الوحوش',desc:'اقتل 10 أعداء',metric:'kills',target:10,reward:3},
+{id:'d_e3',name:'جامع الذهب',desc:'اجمع 100 ذهب',metric:'gold',target:100,reward:3},
+{id:'d_e4',name:'أول انتصار',desc:'اربح مرحلة واحدة',metric:'wins',target:1,reward:3},
+{id:'d_e5',name:'بناء الدفاعات',desc:'ابنِ 3 أبراج',metric:'towers',target:3,reward:3},
+{id:'d_e6',name:'تعزيز الجيش',desc:'اشترِ جندياً واحداً',metric:'soldiers',target:1,reward:3},
+{id:'d_e7',name:'قدرة خارقة',desc:'استخدم قدرة واحدة',metric:'abilities',target:1,reward:3},
+{id:'d_e8',name:'لا تستسلم',desc:'أنه 5 موجات',metric:'waves',target:5,reward:3},
+{id:'d_e9',name:'تنظيف الطريق',desc:'اقتل 20 عدواً',metric:'kills',target:20,reward:3},
+{id:'d_e10',name:'حارس الغابة',desc:'أنه موجة واحدة',metric:'waves',target:1,reward:3}
+],
+medium:[
+{id:'d_m1',name:'قائد المعركة',desc:'اربح مرحلتين',metric:'wins',target:2,reward:5},
+{id:'d_m2',name:'صائد محترف',desc:'اقتل 50 عدواً',metric:'kills',target:50,reward:5},
+{id:'d_m3',name:'ثروة المحارب',desc:'اجمع 300 ذهب',metric:'gold',target:300,reward:5},
+{id:'d_m4',name:'جيش متكامل',desc:'اشترِ 3 جنود',metric:'soldiers',target:3,reward:5},
+{id:'d_m5',name:'ترسانة قوية',desc:'طوّر الأبراج مرتين',metric:'towerUpgrades',target:2,reward:5},
+{id:'d_m6',name:'سيد القدرات',desc:'استخدم 5 قدرات',metric:'abilities',target:5,reward:5},
+{id:'d_m7',name:'صمود الأبطال',desc:'اربح مرحلة دون خسارة قلب',metric:'cleanWins',target:1,reward:5},
+{id:'d_m8',name:'كاسر الموجات',desc:'أنه 5 موجات',metric:'waves',target:5,reward:5},
+{id:'d_m9',name:'قاتل العمالقة',desc:'اقتل زعيماً واحداً',metric:'bosses',target:1,reward:5},
+{id:'d_m10',name:'انتصار متتالٍ',desc:'اربح 3 مراحل',metric:'wins',target:3,reward:5}
+],
+hard:[
+{id:'d_h1',name:'مذبحة الوحوش',desc:'اقتل 150 عدواً',metric:'kills',target:150,reward:10},
+{id:'d_h2',name:'سيد الذهب',desc:'اجمع 700 ذهب',metric:'gold',target:700,reward:10},
+{id:'d_h3',name:'جيش لا يقهر',desc:'اشترِ 8 جنود',metric:'soldiers',target:8,reward:10},
+{id:'d_h4',name:'مهندس الحرب',desc:'طوّر الأبراج 3 مرات',metric:'towerUpgrades',target:3,reward:10},
+{id:'d_h5',name:'سيد المعارك',desc:'اربح 5 مراحل',metric:'wins',target:5,reward:10},
+{id:'d_h6',name:'صائد الزعماء',desc:'اقتل زعيمين',metric:'bosses',target:2,reward:10},
+{id:'d_h7',name:'قوة خارقة',desc:'استخدم 15 قدرة',metric:'abilities',target:15,reward:10},
+{id:'d_h8',name:'دفاع أسطوري',desc:'اربح مرحلة دون خسارة قلب',metric:'cleanWins',target:1,reward:10},
+{id:'d_h9',name:'محطم الموجات',desc:'أنه 10 موجات',metric:'waves',target:10,reward:10},
+{id:'d_h10',name:'يوم بلا هزيمة',desc:'اربح 3 مراحل دون خسارة قلب',metric:'cleanWins',target:3,reward:10}
+]};
+const BIG_ACHIEVEMENTS=[
+{id:'b01',name:'أول خطوة',desc:'اربح أول مرحلة',metric:'campaignWins',target:1,reward:100,group:'التقدم والفوز'},
+{id:'b02',name:'محارب ناشئ',desc:'اربح 5 مراحل',metric:'campaignWins',target:5,reward:150,group:'التقدم والفوز'},
+{id:'b03',name:'بطل الغابة',desc:'اربح 10 مراحل',metric:'campaignWins',target:10,reward:200,group:'التقدم والفوز'},
+{id:'b04',name:'أسطورة المعارك',desc:'اربح 20 مرحلة',metric:'campaignWins',target:20,reward:300,group:'التقدم والفوز'},
+{id:'b05',name:'لا يعرف الهزيمة',desc:'اربح 30 مرحلة',metric:'campaignWins',target:30,reward:400,group:'التقدم والفوز'},
+{id:'b06',name:'فاتح الأراضي',desc:'افتح 5 خرائط في الحملة',metric:'mapsUnlocked',target:5,reward:150,group:'التقدم والفوز'},
+{id:'b07',name:'مستكشف الغابة',desc:'افتح 10 خرائط في الحملة',metric:'mapsUnlocked',target:10,reward:250,group:'التقدم والفوز'},
+{id:'b08',name:'سيد الخرائط',desc:'افتح 20 خريطة في الحملة',metric:'mapsUnlocked',target:20,reward:400,group:'التقدم والفوز'},
+{id:'b09',name:'ملك الغابة',desc:'افتح جميع خرائط الحملة',metric:'mapsUnlocked',target:100,reward:700,group:'التقدم والفوز'},
+{id:'b10',name:'المنتصر الأعظم',desc:'أكمل خرائط الحملة الـ100',metric:'campaignCompleted',target:100,reward:1000,group:'التقدم والفوز'},
+{id:'b11',name:'أول دماء',desc:'اقتل 100 عدو',metric:'kills',target:100,reward:100,group:'القتال'},
+{id:'b12',name:'صياد محترف',desc:'اقتل 500 عدو',metric:'kills',target:500,reward:150,group:'القتال'},
+{id:'b13',name:'مذبحة كبرى',desc:'اقتل 1,000 عدو',metric:'kills',target:1000,reward:200,group:'القتال'},
+{id:'b14',name:'آلة قتل',desc:'اقتل 2,500 عدو',metric:'kills',target:2500,reward:300,group:'القتال'},
+{id:'b15',name:'إعصار الموت',desc:'اقتل 5,000 عدو',metric:'kills',target:5000,reward:400,group:'القتال'},
+{id:'b16',name:'مدمر الجيوش',desc:'اقتل 10,000 عدو',metric:'kills',target:10000,reward:600,group:'القتال'},
+{id:'b17',name:'لا رحمة',desc:'اقتل 20,000 عدو',metric:'kills',target:20000,reward:800,group:'القتال'},
+{id:'b18',name:'أسطورة القتال',desc:'اقتل 30,000 عدو',metric:'kills',target:30000,reward:1000,group:'القتال'},
+{id:'b19',name:'إبادة الوحوش',desc:'اقتل 50,000 عدو',metric:'kills',target:50000,reward:1500,group:'القتال'},
+{id:'b20',name:'الموت المتجسد',desc:'اقتل 100,000 عدو',metric:'kills',target:100000,reward:2000,group:'القتال'},
+{id:'b21',name:'مهندس الدفاع',desc:'ابنِ 10 أبراج',metric:'towersBuilt',target:10,reward:100,group:'الأبراج والجنود'},
+{id:'b22',name:'حارس المملكة',desc:'ابنِ 50 برجاً',metric:'towersBuilt',target:50,reward:150,group:'الأبراج والجنود'},
+{id:'b23',name:'ترسانة الحرب',desc:'ابنِ 100 برج',metric:'towersBuilt',target:100,reward:250,group:'الأبراج والجنود'},
+{id:'b24',name:'سيد الأبراج',desc:'طوّر برجاً إلى المستوى الخامس',metric:'maxTower',target:1,reward:200,group:'الأبراج والجنود'},
+{id:'b25',name:'مهندس أسطوري',desc:'نفّذ 20 ترقية للأبراج',metric:'towerUpgrades',target:20,reward:400,group:'الأبراج والجنود'},
+{id:'b26',name:'قائد الجنود',desc:'اشترِ 25 جندياً',metric:'soldiersBought',target:25,reward:150,group:'الأبراج والجنود'},
+{id:'b27',name:'جيش عظيم',desc:'اشترِ 100 جندي',metric:'soldiersBought',target:100,reward:250,group:'الأبراج والجنود'},
+{id:'b28',name:'جيش أسطوري',desc:'اشترِ 250 جندياً',metric:'soldiersBought',target:250,reward:400,group:'الأبراج والجنود'},
+{id:'b29',name:'تدريب النخبة',desc:'طوّر الجنود 10 مرات',metric:'soldierUpgrades',target:10,reward:300,group:'الأبراج والجنود'},
+{id:'b30',name:'القائد الأعلى',desc:'وصل بكل أنواع الجنود إلى أقصى مستوى',metric:'maxSoldiers',target:1,reward:700,group:'الأبراج والجنود'},
+{id:'b31',name:'أول قاتل زعماء',desc:'اقتل أول زعيم',metric:'bossKills',target:1,reward:150,group:'الزعماء والتحديات'},
+{id:'b32',name:'صائد العمالقة',desc:'اقتل 5 زعماء',metric:'bossKills',target:5,reward:250,group:'الزعماء والتحديات'},
+{id:'b33',name:'محطم الزعماء',desc:'اقتل 10 زعماء',metric:'bossKills',target:10,reward:400,group:'الزعماء والتحديات'},
+{id:'b34',name:'رعب الزعماء',desc:'اقتل 25 زعيماً',metric:'bossKills',target:25,reward:600,group:'الزعماء والتحديات'},
+{id:'b35',name:'قاتل الأساطير',desc:'اقتل 50 زعيماً',metric:'bossKills',target:50,reward:1000,group:'الزعماء والتحديات'},
+{id:'b36',name:'اختبار القوة',desc:'أكمل خريطة زعماء واحدة',metric:'bossMapsCompleted',target:1,reward:200,group:'الزعماء والتحديات'},
+{id:'b37',name:'سيد الزعماء',desc:'أكمل 5 خرائط زعماء',metric:'bossMapsCompleted',target:5,reward:400,group:'الزعماء والتحديات'},
+{id:'b38',name:'ملك الزعماء',desc:'أكمل 15 خريطة زعماء',metric:'bossMapsCompleted',target:15,reward:700,group:'الزعماء والتحديات'},
+{id:'b39',name:'تحدي القوة',desc:'أكمل 10 مراحل تحدي',metric:'challengeMapsCompleted',target:10,reward:500,group:'الزعماء والتحديات'},
+{id:'b40',name:'أسطورة التحدي',desc:'أكمل جميع مراحل التحدي الـ30',metric:'challengeMapsCompleted',target:30,reward:1000,group:'الزعماء والتحديات'},
+{id:'b41',name:'جامع الثروة',desc:'اجمع 1,000 ذهب',metric:'goldCollected',target:1000,reward:100,group:'المهارات والولاء'},
+{id:'b42',name:'الثري الكبير',desc:'اجمع 10,000 ذهب',metric:'goldCollected',target:10000,reward:200,group:'المهارات والولاء'},
+{id:'b43',name:'مليونير الغابة',desc:'اجمع 50,000 ذهب',metric:'goldCollected',target:50000,reward:500,group:'المهارات والولاء'},
+{id:'b44',name:'سيد القدرات',desc:'استخدم 100 قدرة',metric:'abilitiesUsed',target:100,reward:200,group:'المهارات والولاء'},
+{id:'b45',name:'قوة لا تنتهي',desc:'استخدم 500 قدرة',metric:'abilitiesUsed',target:500,reward:400,group:'المهارات والولاء'},
+{id:'b46',name:'صمود أسطوري',desc:'أكمل 10 مراحل دون خسارة قلب',metric:'noDamageWins',target:10,reward:300,group:'المهارات والولاء'},
+{id:'b47',name:'بطل الصمود',desc:'أكمل 25 مرحلة دون خسارة قلب',metric:'noDamageWins',target:25,reward:600,group:'المهارات والولاء'},
+{id:'b48',name:'مواظب',desc:'سجّل الدخول في 7 أيام مختلفة',metric:'loginDays',target:7,reward:150,group:'المهارات والولاء'},
+{id:'b49',name:'وفيّ للغابة',desc:'سجّل الدخول في 30 يوماً مختلفاً',metric:'loginDays',target:30,reward:400,group:'المهارات والولاء'},
+{id:'b50',name:'أسطورة الوفاء',desc:'سجّل الدخول في 100 يوم مختلف',metric:'loginDays',target:100,reward:1000,group:'المهارات والولاء'}
+];
+const localDayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function ensureAchievementData(){
+ extra.stats=extra.stats||{};
+ ['kills','campaignWins','towersBuilt','towerUpgrades','maxTower','soldiersBought','soldierUpgrades','bossKills','bossMapsCompleted','challengeMapsCompleted','goldCollected','abilitiesUsed','noDamageWins','campaignCompleted'].forEach(k=>extra.stats[k]=Math.max(0,Number(extra.stats[k])||0));
+ extra.completedCampaign=Array.isArray(extra.completedCampaign)?extra.completedCampaign:[];
+ extra.completedBoss=Array.isArray(extra.completedBoss)?extra.completedBoss:[];
+ extra.completedChallenge=Array.isArray(extra.completedChallenge)?extra.completedChallenge:[];
+ extra.loginDays=Array.isArray(extra.loginDays)?extra.loginDays:[];
+ extra.bigClaims=extra.bigClaims||{};
+}
+ensureAchievementData();
+extra.stats.kills=Math.max(extra.stats.kills,Number(extra.ach.kills)||0);extra.stats.campaignWins=Math.max(extra.stats.campaignWins,Number(extra.ach.wins)||0);extra.stats.bossKills=Math.max(extra.stats.bossKills,Number(extra.ach.boss)||0);extra.stats.noDamageWins=Math.max(extra.stats.noDamageWins,Number(extra.ach.clean)||0);
+if(!extra.completedCampaign.length&&prog>0)extra.completedCampaign=Array.from({length:Math.min(100,prog)},(_,i)=>i);
+if(!extra.completedBoss.length&&Number(modeProgress.boss)>0)extra.completedBoss=Array.from({length:Math.min(30,Number(modeProgress.boss))},(_,i)=>i);
+if(!extra.completedChallenge.length&&Number(modeProgress.challenge)>0)extra.completedChallenge=Array.from({length:Math.min(30,Number(modeProgress.challenge))},(_,i)=>i);
+extra.stats.campaignCompleted=extra.completedCampaign.length;extra.stats.bossMapsCompleted=extra.completedBoss.length;extra.stats.challengeMapsCompleted=extra.completedChallenge.length;
+function makeDailyRecord(day){
+ const pick=a=>a[Math.floor(Math.random()*a.length)].id;
+ return {date:day,selected:[pick(DAILY_POOL.easy),pick(DAILY_POOL.medium),pick(DAILY_POOL.hard)],progress:{},claimed:{},loginClaimed:false};
+}
+function ensureDailyRecord(){
+ const today=localDayKey();
+ if(!extra.dailyTasks||extra.dailyTasks.date!==today){
+  extra.dailyTasks=makeDailyRecord(today);
+  if(!extra.loginDays.includes(today))extra.loginDays.push(today);
+  extra.stats.loginDays=extra.loginDays.length;saveExtra();return true;
+ }
+ return false;
+}
+ensureDailyRecord();
+function achievementStat(key){
+ const s=extra.stats||{};
+ if(key==='mapsUnlocked')return Math.max(0,Math.min(100,Number(prog)||0));
+ if(key==='maxSoldiers')return ['infantry','archer','swords'].every(k=>Number(extra.unitLevels[k])>=5)?1:0;
+ if(key==='campaignCompleted')return extra.completedCampaign.length;
+ if(key==='bossMapsCompleted')return extra.completedBoss.length;
+ if(key==='challengeMapsCompleted')return extra.completedChallenge.length;
+ return Number(s[key])||0;
+}
+function bumpAchievement(key,amount=1){
+ ensureDailyRecord();extra.stats[key]=Math.max(0,(Number(extra.stats[key])||0)+amount);
+ const map={kills:'kills',goldCollected:'gold',towersBuilt:'towers',soldiersBought:'soldiers',towerUpgrades:'towerUpgrades',soldierUpgrades:'soldierUpgrades',abilitiesUsed:'abilities',bossKills:'bosses',noDamageWins:'cleanWins',wavesCleared:'waves'};
+ if(map[key])extra.dailyTasks.progress[map[key]]=(Number(extra.dailyTasks.progress[map[key]])||0)+amount;
+ saveExtra();
+}
+function markUniqueAchievement(kind,index){
+ const key=kind==='campaign'?'completedCampaign':kind==='boss'?'completedBoss':'completedChallenge';
+ if(!extra[key].includes(index)){extra[key].push(index);extra.stats[kind==='campaign'?'campaignCompleted':kind==='boss'?'bossMapsCompleted':'challengeMapsCompleted']=extra[key].length;saveExtra()}
+}
+function bumpDailyOnly(metric,amount=1){ensureDailyRecord();extra.dailyTasks.progress[metric]=(Number(extra.dailyTasks.progress[metric])||0)+amount;saveExtra()}
+function dailyProgress(metric){return Number(extra.dailyTasks.progress[metric])||0}
+function dailyById(id){for(const a of Object.values(DAILY_POOL)){const found=a.find(x=>x.id===id);if(found)return found}return null}
+function claimDaily(id){
+ ensureDailyRecord();const a=dailyById(id),r=extra.dailyTasks;if(!a||r.claimed[id])return;
+ if(dailyProgress(a.metric)<a.target)return toast('لسه ما اكتمل الإنجاز');
+ r.claimed[id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();
+}
+function claimDailyLogin(){
+ ensureDailyRecord();const r=extra.dailyTasks;if(r.loginClaimed)return;
+ r.loginClaimed=true;gems+=10;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achDaily();toast('💎 +10 جواهر لتسجيل الدخول');
+}
+function dailyCard(a,level){
+ const p=Math.min(a.target,dailyProgress(a.metric)),done=p>=a.target,claimed=!!extra.dailyTasks.claimed[a.id];
+ return '<div class="achievementCard '+level+'"><div class="achievementTop"><b>'+a.name+'</b><span>💎 '+a.reward+'</span></div><p>'+a.desc+'</p><div class="achievementProgress"><i style="width:'+Math.min(100,p/a.target*100)+'%"></i></div><div class="achievementBottom"><small>'+p.toLocaleString('en-US')+' / '+a.target.toLocaleString('en-US')+'</small><button data-daily-claim="'+a.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'تم الاستلام':done?'استلام 💎':'قيد التقدم')+'</button></div></div>';
+}
+function achHub(){
+ showPanel('🏆 الإنجازات','<button class="hubBtn" id="hubBig"><i>🏆</i><span>الإنجازات الكبرى<small>50 إنجازاً دائماً ومكافآت من 100 جوهرة</small></span></button><button class="hubBtn" id="hubDaily"><i>📅</i><span>الإنجازات اليومية<small>3 إنجازات متغيرة + تسجيل الدخول الثابت</small></span></button>');
+ $('hubBig').onclick=achBig;$('hubDaily').onclick=achDaily;
+}
+function achDaily(){
+ ensureDailyRecord();const r=extra.dailyTasks,chosen=r.selected.map(dailyById).filter(Boolean);
+ const login='<div class="achievementCard login"><div class="achievementTop"><b>تسجيل الدخول اليومي</b><span>💎 10</span></div><p>افتح اللعبة مرة واحدة كل يوم لتحصل على مكافأتك</p><div class="achievementBottom"><small>'+(r.loginClaimed?'تم استلام مكافأة اليوم':'مكافأة اليوم جاهزة')+'</small><button id="dailyLoginClaim" '+(r.loginClaimed?'disabled':'')+'>'+(r.loginClaimed?'تم الاستلام':'استلام 10 💎')+'</button></div></div>';
+ const html='<p class="extraNote">تتجدد الإنجازات يومياً عند منتصف الليل حسب توقيت جهازك. إنجاز واحد من كل مستوى.</p>'+login+
+ '<div class="achievementSection"><h3>🟢 سهل · 3 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_e')),'easy')+'</div>'+
+ '<div class="achievementSection"><h3>🟡 متوسط · 5 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_m')),'medium')+'</div>'+
+ '<div class="achievementSection"><h3>🔴 صعب · 10 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_h')),'hard')+'</div>'+
+ '<p class="extraNote">إجمالي المكافآت اليومية الممكنة: 28 جوهرة.</p><button class="achievementBack" id="achBack">رجوع</button>';
+ showPanel('📅 الإنجازات اليومية',html);
+ $('dailyLoginClaim').onclick=claimDailyLogin;$('extraBody').querySelectorAll('[data-daily-claim]').forEach(b=>b.onclick=()=>claimDaily(b.dataset.dailyClaim));$('achBack').onclick=achHub;
+}
+function achBig(){
+ const groups=[...new Set(BIG_ACHIEVEMENTS.map(a=>a.group))];
+ let html='<p class="extraNote">50 إنجازاً دائماً. كل إنجاز يمنح 100 جوهرة أو أكثر، وتبقى مكافآته محفوظة بعد الاستلام.</p><div class="achievementSummary">المكتمل: '+BIG_ACHIEVEMENTS.filter(a=>extra.bigClaims[a.id]).length+' / 50</div>';
+ groups.forEach(group=>{
+  html+='<div class="achievementSection"><h3>'+group+'</h3>';
+  BIG_ACHIEVEMENTS.filter(a=>a.group===group).forEach(a=>{
+   const p=Math.min(a.target,achievementStat(a.metric)),done=p>=a.target,claimed=!!extra.bigClaims[a.id];
+   html+='<div class="achievementCard big"><div class="achievementTop"><b>'+a.name+'</b><span>💎 '+a.reward+'</span></div><p>'+a.desc+'</p><div class="achievementProgress"><i style="width:'+Math.min(100,p/a.target*100)+'%"></i></div><div class="achievementBottom"><small>'+p.toLocaleString('en-US')+' / '+a.target.toLocaleString('en-US')+'</small><button data-big-claim="'+a.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'تم الاستلام':done?'استلام 💎':'قيد التقدم')+'</button></div></div>';
+  });
+  html+='</div>';
+ });
+ html+='<button class="achievementBack" id="achBack">رجوع</button>';showPanel('🏆 الإنجازات الكبرى',html);
+ $('extraBody').querySelectorAll('[data-big-claim]').forEach(b=>b.onclick=()=>{
+  const a=BIG_ACHIEVEMENTS.find(x=>x.id===b.dataset.bigClaim);
+  if(!a||extra.bigClaims[a.id]||achievementStat(a.metric)<a.target)return;
+  extra.bigClaims[a.id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achBig();toast('💎 +'+a.reward+' جوهرة');
+ });
+ $('achBack').onclick=achHub;
+}
+
+function legacyAchievementRemoved(){/* superseded by v0.0.4 */}
+ $('openShop').onclick=shopPanel;$('openUnits').onclick=unitsPanel;$('openModes').onclick=modesPanel;$('openTasks').onclick=achHub;
+let dailyClockCheck=0;function loop(ts){requestAnimationFrame(loop);if(ts-dailyClockCheck>1000){dailyClockCheck=ts;if(ensureDailyRecord()&&$('extraPanel').classList.contains('open')&&$('extraTitle').textContent.includes('اليومية'))achDaily()}const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;tm=ts/1000;if(!over&&$('lm').style.display!=='flex')update(dt);draw3d()}
 addEventListener('resize',()=>{fit();draw3d()});
 function refreshHomeProfile(){const wins=Math.max(0,Number(extra.ach.wins)||0),playerLevel=1+Math.floor(wins/5),xp=wins%5;const h=$('homeLevel'),f=$('homeXPFill'),t=$('homeXPText'),g=$('homeGems');if(h)h.textContent=playerLevel;if(f)f.style.width=(xp/5*100)+'%';if(t)t.textContent=xp+' / 5 انتصارات';if(g)g.textContent=Number(gems)||0;}
 try{(function(){const wrap=$('wrap');if(!wrap)return;const coin=$('coinHud');if(coin){coin.removeAttribute('style');coin.className='ov-badge';wrap.appendChild(coin)}const hp=$('lv')&&$('lv').parentElement;if(hp){hp.id='heartHud';hp.className='ov-badge';wrap.appendChild(hp)}const rp=$('wv')&&$('wv').parentElement;if(rp){rp.id='roundHud';rp.className='ov-badge';while(rp.firstChild&&rp.firstChild!==$('wv'))rp.removeChild(rp.firstChild);rp.style.display='none';wrap.appendChild(rp)}const mb=$('mb');if(mb)wrap.appendChild(mb)})()}catch(e){console.error(e)}
@@ -399,7 +588,7 @@ $('homeLevels').onclick=()=>{panelFromHome=false;$('splash').style.display='none
  $('homeExit').onclick=()=>{if(window.AndroidGame&&typeof window.AndroidGame.exitApp==='function'){window.AndroidGame.exitApp();return;}try{window.close()}catch(e){}setTimeout(()=>toast('لإغلاق اللعبة من الموقع، أغلق تبويب المتصفح. داخل التطبيق يخرج هذا الزر مباشرة.'),180)};
  $('homeModes').onkeydown=e=>{if(e.key==='Enter')$('homeModes').click()};
  document.querySelectorAll('.jp-hs[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();panelFromHome=true;$('splash').style.display='none';modesPanel()});
- $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.0.1</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
+ $('homeSettings').onclick=()=>{panelFromHome=true;$('splash').style.display='none';showPanel('⚙️ الإعدادات',`<p class="extraNote">JUNGLE SIEGE v0.0.4</p><div class="extraRow"><span>اتجاه اللعب المفضل</span><b>أفقي عند تدوير الهاتف</b></div><div class="extraRow"><span>بيانات التقدم</span><b>محفوظة على هذا الجهاز</b></div>`)};
  $('extraClose').onclick=()=>{$('extraPanel').classList.remove('open');if(panelFromHome){refreshHomeProfile();$('splash').style.display='flex';panelFromHome=false}};
 
 try{setMap(stage.wp);fit();reset();refreshHomeProfile();$('lm').style.display='none';$('loading').style.display='none'; requestAnimationFrame(loop)}catch(err){console.error(err);$('loading').innerHTML='<b>تعذّر تشغيل عالم 3D</b><small>افتح الملف مع اتصال بالإنترنت ومتصفح حديث يدعم WebGL.</small>';}
