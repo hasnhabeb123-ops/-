@@ -323,7 +323,7 @@ function resolveMeteorTarget(x,y){
  if(pendingAbilityTarget!==1&&pendingAbilityTarget!==3)return false;
  const ability=pendingAbilityTarget,radius=ability===1?2.6:1.9,damage=ability===1?80:45,targets=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x-.5,e.y-y-.5)<=radius);
  if(!targets.length){toast('ما في أعداء ضمن منطقة الضربة؛ اختر مكاناً أقرب أو ألغِ الاستهداف');renderAbilityBar();return true}
- const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
+ const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss){bumpAchievement('bossKills');if(!bossRewarded){bossRewarded=true;gems+=25;stageGems+=25;money+=100;bumpAchievement('goldCollected',100);extra.ach.boss=(extra.ach.boss||0)+1;toast('👑 هزمت الزعيم! +25 💎 +100 🪙');saveMeta();saveExtra()}}if(ET[e.k].ability==='split'&&!e.splitDone){e.splitDone=true;for(let j=0;j<2;j++)enemies.push({k:j,d:Math.max(0,e.d-.12),hp:ET[j].hp*.65,max:ET[j].hp*.65,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(ET[e.k].ability==='summon'){for(let j=0;j<2;j++)enemies.push({k:1,d:Math.max(0,e.d-.18),hp:ET[1].hp,max:ET[1].hp,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}}};
  targets.forEach(e=>{e.hp-=damage;if(e.hp<=0)kill(e)});
  pendingAbilityTarget=null;abilityStock[ability]--;bumpAchievement('abilitiesUsed');jsSound('ability');saveMeta();renderAbilityBar();ui();draw3d();toast((ability===1?'☄️ النيزك':'⚡ الصاعقة')+' أصابت '+targets.length+' أعداء');return true
 }
