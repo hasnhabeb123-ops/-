@@ -256,9 +256,8 @@ function useLeaderSkill(){
  if(over||$('lm').style.display==='flex'||leaderCooldown>0)return;
  const targets=enemies.filter(e=>!e.dead);
  if(!targets.length){$('hint').textContent='لا يوجد أعداء حالياً؛ احتفظ بقدرة القائد للجولة القادمة';return}
- for(const e of targets){e.hp-=Math.max(24,ET[e.k].hp*.42);e.heroSlow=2.2;if(e.hp<=0&&!e.dead){e.dead=true;bumpAchievement('kills');if(e.isBoss)bumpAchievement('bossKills')}}
+ for(const e of targets){e.hp-=Math.max(24,ET[e.k].hp*.42);e.heroSlow=2.2;if(e.hp<=0&&!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss){bumpAchievement('bossKills');if(!bossRewarded){bossRewarded=true;gems+=25;stageGems+=25;money+=100;bumpAchievement('goldCollected',100);extra.ach.boss=(extra.ach.boss||0)+1;toast('👑 هزمت الزعيم! +25 💎 +100 🪙');saveMeta();saveExtra()}}if(ET[e.k].ability==='split'&&!e.splitDone){e.splitDone=true;for(let j=0;j<2;j++)enemies.push({k:j,d:Math.max(0,e.d-.12),hp:ET[j].hp*.65,max:ET[j].hp*.65,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(ET[e.k].ability==='summon'){for(let j=0;j<2;j++)enemies.push({k:1,d:Math.max(0,e.d-.18),hp:ET[1].hp,max:ET[1].hp,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}}}
  const defeated=targets.filter(e=>e.dead).length;
- money+=defeated*4;if(defeated)bumpAchievement('goldCollected',defeated*4);
  leaderCooldown=22;
  $('hint').textContent='⚔️ ضربة القائد! أصابت '+targets.length+' أعداء وأبطأتهم';
  ui();draw3d();
