@@ -272,11 +272,8 @@ function update(dt){
  if(e.heroSlow>0){move*=.28;e.heroSlow=Math.max(0,e.heroSlow-dt)}
  if(cfg.ability==='dash'&&Math.floor(e.t/2)%2===1)move*=2.2;if(cfg.ability==='haste')move*=1.05;
  [e.x,e.y]=pos(Math.min(e.d,total));
- // Enemies stop on the path to attack nearby soldiers; soldiers can be defeated.
- let blocker=null,blockDist=.78;
- for(const u of soldiers){if(u.dead)continue;const d=Math.hypot(e.x-(u.x+.5),e.y-(u.y+.5));if(d<blockDist){blocker=u;blockDist=d}}
- if(blocker){e.attackCd=(e.attackCd||0)-dt;if(e.attackCd<=0){const damage=(cfg.ability==='bomb'?22:cfg.ability==='giant'?32:cfg.ability==='king'?42:12)*(e.isBoss?(gameMode==='boss'?1.4:1.8):1);blocker.hp-=damage;e.attackCd=e.isBoss?.65:.9;if(blocker.hp<=0){blocker.dead=true;toast('💥 سقط '+UNIT[blocker.type].name+' في المعركة');if(blocker.mesh){enemyGroup.remove(blocker.mesh);blocker.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}}} }
- else e.d+=move*dt;
+ // Tower-defense modes keep the enemy path unobstructed.
+ e.d+=move*dt;
  [e.x,e.y]=pos(Math.min(e.d,total));
  if((cfg.ability==='regen'||e.isBoss)&&e.hp<e.max){const healRate=e.isBoss?(gameMode==='boss'?.008:.018):.035;e.hp=Math.min(e.max,e.hp+e.max*healRate*dt)}
  if(e.isBoss&&e.shieldHp<=0&&e.t-(e.bossHeal||0)>(gameMode==='boss'?18:14)){e.bossHeal=e.t;e.shieldHp=e.max*(gameMode==='boss'?.04:.08)}
@@ -286,11 +283,7 @@ function update(dt){
  soldiers=soldiers.filter(u=>!u.dead);
  soldierMeshes=soldiers.map(u=>u.mesh).filter(Boolean);
  for(const t of towers){let slow=1;for(const e of enemies){const a=ET[e.k].ability,dist=Math.hypot(e.x-t.x-.5,e.y-t.y-.5);if((a==='frost'||a==='poison')&&dist<1.55)slow=Math.min(slow,.58);if(a==='haste'&&dist<1.8)slow=Math.max(slow,1.15)}t.cd-=dt*slow;let best=null;const st=stat(t);for(const e of enemies){if(e.dead)continue;const cfg=ET[e.k];if(cfg.ability==='stealth'&&e.t%4>2.2)continue;if(Math.hypot(e.x-t.x-.5,e.y-t.y-.5)<=st.r&&(!best||e.d>best.d))best=e}if(best){t.aim=Math.atan2(-(best.x-(t.x+.5)),-(best.y-(t.y+.5)));if(t.cd<=0){jsSound(TT[t.k].kind);shots.push({x:t.x+.5,y:t.y+.5,e:best,dmg:st.dmg,spl:t.k===1||t.k===6||t.k===11,c:TT[t.k].color,l:t.l,k:t.k});t.cd=TT[t.k].rate}}}
- // Soldiers fight back: melee units engage at close range; archers shoot from farther away.
- for(const u of soldiers){const cfg=UNIT[u.type],lv=extra.unitLevels[u.type]||1;u.cd-=dt;let target=null,bd=999;
- for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-u.x-.5,e.y-u.y-.5);if(d<=cfg.range&&d<bd){bd=d;target=e}}
- if(target&&u.cd<=0){shots.push({x:u.x+.5,y:u.y+.5,e:target,dmg:cfg.dmg*(1+(lv-1)*.22),spl:false,c:u.type==='archer'?0xffd166:0x9ce6b3,l:lv,k:99});u.cd=cfg.rate/(1+(lv-1)*.1)}
- }
+ // Soldier combat is reserved for the dedicated soldiers mode.
  for(const b of shots){if(b.e.dead){b.gone=true;continue}const dx=b.e.x-b.x,dy=b.e.y-b.y,d=Math.hypot(dx,dy),m=9*dt;if(d<=m){const hit=b.spl?enemies.filter(e=>!e.dead&&Math.hypot(e.x-b.e.x,e.y-b.e.y)<=(b.k===11?1.65:1.25)):[b.e];for(const e of hit){let damage=b.dmg,cfg=ET[e.k];if(cfg.ability==='armor')damage*=.58;if(cfg.ability==='evasive')damage*=.78;if(cfg.ability==='shield'&&e.shieldHp>0){const blocked=Math.min(e.shieldHp,damage*.65);e.shieldHp-=blocked;damage-=blocked}if(enemies.some(o=>o!==e&&!o.dead&&ET[o.k].ability==='protect'&&Math.hypot(o.x-e.x,o.y-e.y)<1.65))damage*=.68;e.hp-=damage;if(e.hp<=0&&!e.dead){e.dead=true;money+=Math.round(cfg.rew*stage.rw);sessionKills++;extra.ach.kills=(extra.ach.kills||0)+1;bumpAchievement('kills');bumpAchievement('goldCollected',Math.round(cfg.rew*stage.rw));if(e.isBoss&&!bossRewarded){bossRewarded=true;gems+=25;stageGems+=25;money+=100;extra.ach.boss=(extra.ach.boss||0)+1;bumpAchievement('bossKills');bumpAchievement('goldCollected',100);toast('👑 هزمت الزعيم! +25 💎 +100 🪙');saveMeta();saveExtra()}if(cfg.ability==='split'&&!e.splitDone){e.splitDone=true;for(let j=0;j<2;j++)enemies.push({k:j,d:Math.max(0,e.d-.12),hp:ET[j].hp*.65,max:ET[j].hp*.65,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='summon'){for(let j=0;j<2;j++)enemies.push({k:1,d:Math.max(0,e.d-.18),hp:ET[1].hp,max:ET[1].hp,x:e.x,y:e.y,t:0,healT:0,shieldHp:0,splitDone:true})}if(cfg.ability==='gold'){money+=15;bumpAchievement('goldCollected',15);}ui()}}b.gone=true}else{b.x+=dx/d*m;b.y+=dy/d*m}}
  enemies=enemies.filter(e=>!e.dead);shots=shots.filter(b=>!b.gone);if(active&&!spawnQ.length&&!enemies.length){active=false;money+=25+wave*6;bumpAchievement('goldCollected',25+wave*6);bumpAchievement('wavesCleared');const gg=gemRoll();gems+=gg;stageGems+=gg;saveMeta();jsSound('gem');toast('✅ انتهت الجولة '+wave);if(wave>=stage.waves){$('intermission').style.display='none';end(true)}else{intermissionTimer=15;$('intermission').style.display='flex';renderSoldierDeck();updateIntermission();fit()}ui()}
 }
