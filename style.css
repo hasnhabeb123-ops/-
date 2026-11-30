@@ -521,3 +521,7 @@ body.battle-landscape #sel{display:none!important;}
  body.battle-landscape #wrap #mb{z-index:10!important;top:8px!important;right:50%!important;transform:translateX(50%)!important}
  body.battle-landscape #prep{z-index:20!important}
 }
+
+
+/* ULTRA 0.1.7: fixed starting gold is intentionally hidden during battles */
+body.battle-landscape #wrap #coinHud{display:none!important;visibility:hidden!important}
