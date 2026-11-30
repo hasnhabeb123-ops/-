@@ -4,7 +4,7 @@
         android:icon="@drawable/jungle_siege_icon"
         android:roundIcon="@drawable/jungle_siege_icon"
         android:allowBackup="false"
-        android:label="JUNGLE SIEGE 0.0.3"
+        android:label="JUNGLE SIEGE 0.0.4"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:hardwareAccelerated="true">
