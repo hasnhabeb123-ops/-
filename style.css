@@ -534,3 +534,5 @@ body.battle-landscape #wrap #coinHud{display:none!important;visibility:hidden!im
 .extraChoice{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px;border:1px solid rgba(166,198,157,.25);border-radius:10px;background:rgba(28,48,36,.85);color:#eaf1dd;text-align:right}
 .extraChoice b{font-size:13px}.extraChoice small{font-size:11px;color:#c0cdbb;line-height:1.45}.extraChoice em{font-size:10px;color:#f4d18a;font-style:normal}.extraChoice.active{border-color:#e4bd64;background:rgba(111,83,32,.34);box-shadow:inset 0 0 0 1px rgba(228,189,100,.2)}.extraChoice:disabled{opacity:.42;filter:grayscale(.4)}
 @media(max-width:520px){.extraUnitHead{align-items:flex-start;flex-direction:column}.extraChoiceGrid{gap:6px}.extraChoice{padding:8px}}
+
+.extraStats{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:8px;border-radius:9px;background:rgba(5,15,12,.55);color:#e4edcf;font-size:11px}.extraStats span{white-space:nowrap}
