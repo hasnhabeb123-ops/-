@@ -331,7 +331,7 @@ function playMode(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;
 
 // Dedicated soldier row: select a unit, then place it on an unoccupied path tile.
 function renderSoldierDeck(){const deck=$('soldierDeck');if(deck){deck.innerHTML='';deck.style.display='none'}unitBuild=null}
-function updateIntermission(){const el=$('intermissionText');if(el)el.textContent='⏳ الجولة التالية خلال '+Math.ceil(intermissionTimer)+' ثانية — جهّز جنودك';}
+function updateIntermission(){const el=$('intermissionText');if(el)el.textContent='⏳ الجولة التالية خلال '+Math.ceil(intermissionTimer)+' ثانية — استعد للجولة التالية';}
 $('earlyWave').onclick=()=>{if(intermissionTimer>0&&!active){startWave()}};
 
 // Unit placement and progression UI. Placement uses the same map pointer as towers.
