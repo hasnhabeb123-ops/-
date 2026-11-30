@@ -427,3 +427,11 @@ body.battle-landscape #abilityBar button{flex:1 1 30%;min-width:0;min-height:38p
 body.battle-landscape #intermission,body.battle-landscape #sel{display:none!important}
 body.battle-landscape #hint{display:none}
 }
+
+/* 0.1.5 layout correction: separate inter-wave notice from abilities */
+@media (orientation:landscape){body.battle-landscape{grid-template-rows:auto auto auto auto auto!important;}
+body.battle-landscape #wrap{grid-row:1 / span 5!important;}
+body.battle-landscape #intermission{display:flex!important;grid-column:2!important;grid-row:4!important;align-self:start;flex-wrap:wrap;font-size:10px;padding:4px;}
+body.battle-landscape #abilityBar{grid-column:2!important;grid-row:5!important;align-self:start;max-height:24vh;}
+body.battle-landscape #sel{display:none!important;}
+}
