@@ -354,11 +354,22 @@ const UNIT_SPECIALIZATIONS={
  archer:[{id:'marksman',name:'قنّاص',desc:'تخصص إصابة الأهداف القوية من بعيد',bonus:'مدى وضرر أعلى'},{id:'volley',name:'رامي السهام',desc:'تخصص ضغط هجومي متواصل',bonus:'سرعة هجوم أعلى'}],
  swords:[{id:'duelist',name:'مبارز',desc:'مقاتل سريع للمواجهات الفردية',bonus:'سرعة وضرر أعلى'},{id:'bulwark',name:'درع',desc:'مقاتل ثقيل يصمد في المقدمة',bonus:'صحة أعلى'}]
 };
+function unitCombatStats(type){
+ const base=UNIT[type];if(!base)return null;
+ const level=Math.max(1,Math.min(5,Number(extra.unitLevels[type])||1));
+ const spec=extra.unitSpecializations[type]||'';
+ const stats={...base,hp:Math.round(base.hp*(1+.12*(level-1))),dmg:Math.round(base.dmg*(1+.10*(level-1))),rate:+(base.rate*(1+.06*(level-1))).toFixed(2),range:base.range,level,specialization:spec};
+ if(type==='infantry'){if(spec==='guardian')stats.hp=Math.round(stats.hp*1.3);if(spec==='vanguard')stats.dmg=Math.round(stats.dmg*1.25)}
+ if(type==='archer'){if(spec==='marksman'){stats.range=+(stats.range*1.22).toFixed(2);stats.dmg=Math.round(stats.dmg*1.18)}if(spec==='volley')stats.rate=+(stats.rate*1.3).toFixed(2)}
+ if(type==='swords'){if(spec==='duelist'){stats.rate=+(stats.rate*1.25).toFixed(2);stats.dmg=Math.round(stats.dmg*1.12)}if(spec==='bulwark')stats.hp=Math.round(stats.hp*1.3)}
+ return stats;
+}
+
 function unitsPanel(){
  const cards=Object.entries(UNIT).map(([k,v])=>{
-  const lv=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1)),selected=extra.unitSpecializations[k]||'';
+  const lv=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1)),selected=extra.unitSpecializations[k]||'',stats=unitCombatStats(k);
   const choices=UNIT_SPECIALIZATIONS[k].map(o=>`<button class="extraChoice ${selected===o.id?'active':''}" data-special-unit="${k}" data-special="${o.id}" ${lv<3?'disabled':''}><b>${o.name}</b><small>${o.desc}</small><em>${o.bonus}</em></button>`).join('');
-  return `<section class="extraUnit"><div class="extraUnitHead"><strong>${v.icon} ${v.name}</strong><small>المستوى ${lv}/5 · ${lv<3?'التخصص يفتح بالمستوى 3':selected?UNIT_SPECIALIZATIONS[k].find(o=>o.id===selected)?.name:'اختر تخصصاً'}</small></div><div class="extraChoiceGrid">${choices}</div></section>`
+  return `<section class="extraUnit"><div class="extraUnitHead"><strong>${v.icon} ${v.name}</strong><small>المستوى ${lv}/5 · ${lv<3?'التخصص يفتح بالمستوى 3':selected?UNIT_SPECIALIZATIONS[k].find(o=>o.id===selected)?.name:'اختر تخصصاً'}</small></div><div class="extraStats">❤️ ${stats.hp} صحة <span>⚔️ ${stats.dmg} ضرر</span><span>🎯 ${stats.range} مدى</span><span>⚡ ${stats.rate} هجوم/ث</span></div><div class="extraChoiceGrid">${choices}</div></section>`
  }).join('');
  showPanel('🪖 قيادة الجيش',`<p class="extraNote">تجهيزات وتخصصات الجنود الدائمة. اختر تخصصاً لكل فئة بعد وصولها للمستوى 3. نشر الجنود والقتال ضمن طور الجيش المستقل ما زالا قيد التطوير.</p>${cards}<div class="extraRow"><span>⭐ نقاط التطوير المتاحة: <b>${extra.unitPoints}</b></span><button id="unitUpgradeOpen">تطوير الفئات</button></div>`);
  $('extraBody').querySelectorAll('[data-special-unit]').forEach(b=>b.onclick=()=>{
