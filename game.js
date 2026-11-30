@@ -322,7 +322,7 @@ function useAbility(i){
 function resolveMeteorTarget(x,y){
  if(pendingAbilityTarget!==1&&pendingAbilityTarget!==3)return false;
  const ability=pendingAbilityTarget,radius=ability===1?2.6:1.9,damage=ability===1?80:45,targets=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x-.5,e.y-y-.5)<=radius);
- if(!targets.length){pendingAbilityTarget=null;toast('ما في أعداء ضمن منطقة الضربة؛ اختر مكاناً أقرب');return true}
+ if(!targets.length){toast('ما في أعداء ضمن منطقة الضربة؛ اختر مكاناً أقرب أو ألغِ الاستهداف');renderAbilityBar();return true}
  const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
  targets.forEach(e=>{e.hp-=damage;if(e.hp<=0)kill(e)});
  pendingAbilityTarget=null;abilityStock[ability]--;bumpAchievement('abilitiesUsed');jsSound('ability');saveMeta();renderAbilityBar();ui();draw3d();toast((ability===1?'☄️ النيزك':'⚡ الصاعقة')+' أصابت '+targets.length+' أعداء');return true
