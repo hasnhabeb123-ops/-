@@ -435,3 +435,89 @@ body.battle-landscape #intermission{display:flex!important;grid-column:2!importa
 body.battle-landscape #abilityBar{grid-column:2!important;grid-row:5!important;align-self:start;max-height:24vh;}
 body.battle-landscape #sel{display:none!important;}
 }
+
+
+/* ULTRA 0.1.6: edge-to-edge battlefield with controls floating over the map */
+@media (orientation:landscape){
+ body.battle-landscape{
+  display:block!important;position:fixed!important;inset:0!important;
+  width:100vw!important;height:100dvh!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#101a16!important;
+ }
+ body.battle-landscape #wrap{
+  position:fixed!important;inset:0!important;z-index:1!important;
+  display:block!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:hidden!important;
+ }
+ body.battle-landscape #wrap canvas{
+  display:block!important;width:100%!important;height:100%!important;
+ }
+ body.battle-landscape #hud{display:none!important}
+ body.battle-landscape #bar,
+ body.battle-landscape #waveControls,
+ body.battle-landscape #abilityBar,
+ body.battle-landscape #intermission{
+  position:fixed!important;z-index:8!important;display:flex!important;
+  box-sizing:border-box!important;width:auto!important;max-width:none!important;
+  margin:0!important;padding:7px!important;gap:6px!important;
+  border:1px solid #d5bd806b!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#10251ddf,#09140fdc)!important;
+  box-shadow:0 5px 18px #0008!important;backdrop-filter:blur(5px);
+ }
+ body.battle-landscape #bar{
+  top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;
+  width:min(38vw,290px)!important;max-height:42dvh!important;
+  overflow:auto!important;align-items:stretch!important;
+ }
+ body.battle-landscape #bar #towerDeck{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;max-width:none!important;max-height:40dvh!important;
+  overflow:auto!important;gap:5px!important;padding:0!important;
+ }
+ body.battle-landscape #towerDeck button{
+  display:flex!important;min-width:0!important;width:100%!important;max-width:none!important;
+  min-height:43px!important;max-height:58px!important;flex:initial!important;
+  flex-direction:column!important;justify-content:center!important;gap:1px!important;
+  padding:3px!important;font-size:clamp(9px,1.8vw,12px)!important;
+ }
+ body.battle-landscape #towerDeck button .ico{font-size:clamp(15px,2.7vw,21px)!important}
+ body.battle-landscape #waveControls{
+  left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;
+  width:min(27vw,210px)!important;min-height:0!important;flex-direction:column!important;
+ }
+ body.battle-landscape #waveControls #nw{
+  display:block!important;width:100%!important;max-width:none!important;
+  min-height:42px!important;font-size:clamp(11px,2vw,15px)!important;
+ }
+ body.battle-landscape #speedChoices{
+  display:none;flex-wrap:wrap!important;width:100%!important;gap:4px!important;
+ }
+ body.battle-landscape #speedChoices button{
+  flex:1 1 28%!important;min-width:0!important;min-height:34px!important;
+  padding:3px!important;font-size:12px!important;
+ }
+ body.battle-landscape #abilityBar{
+  left:8px!important;right:8px!important;bottom:8px!important;top:auto!important;
+  width:auto!important;max-height:20dvh!important;min-height:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+ }
+ body.battle-landscape #abilityBar button{
+  flex:0 0 auto!important;min-width:66px!important;min-height:42px!important;
+  padding:4px 7px!important;font-size:10px!important;
+ }
+ body.battle-landscape #intermission{
+  left:50%!important;right:auto!important;bottom:8px!important;top:auto!important;
+  transform:translateX(-50%)!important;width:auto!important;max-width:42vw!important;
+  min-height:32px!important;flex-wrap:wrap!important;justify-content:center!important;
+  padding:5px 9px!important;font-size:10px!important;
+ }
+ body.battle-landscape #sel,
+ body.battle-landscape #soldierDeck{display:none!important}
+ body.battle-landscape #wrap #leaderSkill{z-index:9!important;bottom:58px!important}
+ body.battle-landscape #wrap #mb{z-index:10!important;top:8px!important;right:50%!important;transform:translateX(50%)!important}
+ body.battle-landscape #prep{z-index:20!important}
+}
