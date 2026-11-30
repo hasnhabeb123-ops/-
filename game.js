@@ -538,41 +538,45 @@ function dailyCard(a,level){
  const p=Math.min(a.target,dailyProgress(a.metric)),done=p>=a.target,claimed=!!extra.dailyTasks.claimed[a.id];
  return '<div class="achievementCard '+level+'"><div class="achievementTop"><b>'+a.name+'</b><span>💎 '+a.reward+'</span></div><p>'+a.desc+'</p><div class="achievementProgress"><i style="width:'+Math.min(100,p/a.target*100)+'%"></i></div><div class="achievementBottom"><small>'+p.toLocaleString('en-US')+' / '+a.target.toLocaleString('en-US')+'</small><button data-daily-claim="'+a.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'تم الاستلام':done?'استلام 💎':'قيد التقدم')+'</button></div></div>';
 }
+function dailyReadyCount(){ensureDailyRecord();const r=extra.dailyTasks;return (r.loginClaimed?0:1)+r.selected.map(dailyById).filter(a=>a&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id]).length}
+function bigReadyCount(){return BIG_ACHIEVEMENTS.filter(a=>!extra.bigClaims[a.id]&&achievementStat(a.metric)>=a.target).length}
+function refreshAchievementBadges(){
+ const home=$('homeAch');if(home)home.classList.toggle('ach-notify',dailyReadyCount()+bigReadyCount()>0);
+}
 function achHub(){
- showPanel('🏆 الإنجازات','<button class="hubBtn" id="hubBig"><i>🏆</i><span>الإنجازات الكبرى<small>50 إنجازاً دائماً ومكافآت من 100 جوهرة</small></span></button><button class="hubBtn" id="hubDaily"><i>📅</i><span>الإنجازات اليومية<small>3 إنجازات متغيرة + تسجيل الدخول الثابت</small></span></button>');
+ const b=bigReadyCount()>0,d=dailyReadyCount()>0;
+ showPanel('🏆 الإنجازات','<button class="hubBtn '+(b?'ach-notify':'')+'" id="hubBig"><i>🏆</i><span>الإنجازات الكبرى<small>50 إنجازاً دائماً ومكافآت من 100 جوهرة</small></span></button><button class="hubBtn '+(d?'ach-notify':'')+'" id="hubDaily"><i>📅</i><span>الإنجازات اليومية<small>3 إنجازات متغيرة + تسجيل الدخول الثابت</small></span></button>');
  $('hubBig').onclick=achBig;$('hubDaily').onclick=achDaily;
 }
 function achDaily(){
  ensureDailyRecord();const r=extra.dailyTasks,chosen=r.selected.map(dailyById).filter(Boolean);
  const login='<div class="achievementCard login"><div class="achievementTop"><b>تسجيل الدخول اليومي</b><span>💎 10</span></div><p>افتح اللعبة مرة واحدة كل يوم لتحصل على مكافأتك</p><div class="achievementBottom"><small>'+(r.loginClaimed?'تم استلام مكافأة اليوم':'مكافأة اليوم جاهزة')+'</small><button id="dailyLoginClaim" '+(r.loginClaimed?'disabled':'')+'>'+(r.loginClaimed?'تم الاستلام':'استلام 10 💎')+'</button></div></div>';
  const html='<p class="extraNote">تتجدد الإنجازات يومياً عند منتصف الليل حسب توقيت جهازك. إنجاز واحد من كل مستوى.</p>'+login+
- '<div class="achievementSection"><h3>🟢 سهل · 3 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_e')),'easy')+'</div>'+
- '<div class="achievementSection"><h3>🟡 متوسط · 5 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_m')),'medium')+'</div>'+
- '<div class="achievementSection"><h3>🔴 صعب · 10 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_h')),'hard')+'</div>'+
+ '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_e')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🟢 سهل · 3 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_e')),'easy')+'</div>'+
+ '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_m')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🟡 متوسط · 5 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_m')),'medium')+'</div>'+
+ '<div class="achievementSection '+(chosen.some(a=>a.id.startsWith('d_h')&&dailyProgress(a.metric)>=a.target&&!r.claimed[a.id])?'ach-notify':'')+'"><h3>🔴 صعب · 10 جواهر</h3>'+dailyCard(chosen.find(a=>a.id.startsWith('d_h')),'hard')+'</div>'+
  '<p class="extraNote">إجمالي المكافآت اليومية الممكنة: 28 جوهرة.</p><button class="achievementBack" id="achBack">رجوع</button>';
  showPanel('📅 الإنجازات اليومية',html);
  $('dailyLoginClaim').onclick=claimDailyLogin;$('extraBody').querySelectorAll('[data-daily-claim]').forEach(b=>b.onclick=()=>claimDaily(b.dataset.dailyClaim));$('achBack').onclick=achHub;
+ refreshAchievementBadges();
 }
 function achBig(){
- const groups=[...new Set(BIG_ACHIEVEMENTS.map(a=>a.group))];
+ const ready=BIG_ACHIEVEMENTS.filter(a=>!extra.bigClaims[a.id]&&achievementStat(a.metric)>=a.target);
+ const rest=BIG_ACHIEVEMENTS.filter(a=>!ready.includes(a));
+ const renderList=list=>list.map(a=>{
+  const p=Math.min(a.target,achievementStat(a.metric)),done=p>=a.target,claimed=!!extra.bigClaims[a.id];
+  return '<div class="achievementCard big"><div class="achievementTop"><b>'+a.name+'</b><span>💎 '+a.reward+'</span></div><p>'+a.desc+'</p><div class="achievementProgress"><i style="width:'+Math.min(100,p/a.target*100)+'%"></i></div><div class="achievementBottom"><small>'+p.toLocaleString('en-US')+' / '+a.target.toLocaleString('en-US')+'</small><button data-big-claim="'+a.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'تم الاستلام':done?'استلام 💎':'قيد التقدم')+'</button></div></div>';
+ }).join('');
  let html='<p class="extraNote">50 إنجازاً دائماً. كل إنجاز يمنح 100 جوهرة أو أكثر، وتبقى مكافآته محفوظة بعد الاستلام.</p><div class="achievementSummary">المكتمل: '+BIG_ACHIEVEMENTS.filter(a=>extra.bigClaims[a.id]).length+' / 50</div>';
- groups.forEach(group=>{
-  html+='<div class="achievementSection"><h3>'+group+'</h3>';
-  BIG_ACHIEVEMENTS.filter(a=>a.group===group).forEach(a=>{
-   const p=Math.min(a.target,achievementStat(a.metric)),done=p>=a.target,claimed=!!extra.bigClaims[a.id];
-   html+='<div class="achievementCard big"><div class="achievementTop"><b>'+a.name+'</b><span>💎 '+a.reward+'</span></div><p>'+a.desc+'</p><div class="achievementProgress"><i style="width:'+Math.min(100,p/a.target*100)+'%"></i></div><div class="achievementBottom"><small>'+p.toLocaleString('en-US')+' / '+a.target.toLocaleString('en-US')+'</small><button data-big-claim="'+a.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'تم الاستلام':done?'استلام 💎':'قيد التقدم')+'</button></div></div>';
-  });
-  html+='</div>';
- });
- html+='<button class="achievementBack" id="achBack">رجوع</button>';showPanel('🏆 الإنجازات الكبرى',html);
+ if(ready.length)html+='<div class="achReadyList">'+renderList(ready)+'</div><div class="achDivider" aria-label="فاصل الإنجازات">- - - - - - - - - - - - - -</div>';
+ html+='<div class="achRestList">'+renderList(rest)+'</div><button class="achievementBack" id="achBack">رجوع</button>';showPanel('🏆 الإنجازات الكبرى',html);
  $('extraBody').querySelectorAll('[data-big-claim]').forEach(b=>b.onclick=()=>{
   const a=BIG_ACHIEVEMENTS.find(x=>x.id===b.dataset.bigClaim);
   if(!a||extra.bigClaims[a.id]||achievementStat(a.metric)<a.target)return;
-  extra.bigClaims[a.id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achBig();toast('💎 +'+a.reward+' جوهرة');
+  extra.bigClaims[a.id]=true;gems+=a.reward;saveExtra();saveMeta();refreshHomeProfile();jsSound('gem');achBig();toast('💎 +'+a.reward+' جوهرة');refreshAchievementBadges();
  });
- $('achBack').onclick=achHub;
+ $('achBack').onclick=achHub;refreshAchievementBadges();
 }
-
 function legacyAchievementRemoved(){/* superseded by v0.0.4 */}
  $('openShop').onclick=shopPanel;$('openUnits').onclick=unitsPanel;$('openModes').onclick=modesPanel;$('openTasks').onclick=achHub;
 let dailyClockCheck=0;function loop(ts){requestAnimationFrame(loop);if(ts-dailyClockCheck>1000){dailyClockCheck=ts;if(ensureDailyRecord()&&$('extraPanel').classList.contains('open')&&$('extraTitle').textContent.includes('اليومية'))achDaily()}const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;tm=ts/1000;if(!over&&$('lm').style.display!=='flex')update(dt);draw3d()}
