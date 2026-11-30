@@ -330,9 +330,9 @@ function showPrep(){window.__jungleChosenTowers=null;TT.forEach((t,i)=>{const b=
 document.querySelectorAll('#prepAbilities button').forEach((b)=>{b.onclick=()=>{const i=Number(b.dataset.a);if(gems<abilityCosts[i]){$('prepMoney').textContent='جواهرك ما بتكفي 💎 ('+gems+')';return}gems-=abilityCosts[i];abilityStock[i]++;saveMeta();jsSound('gem');renderPrep()}});
 $('prepStart').onclick=()=>{if(chosenTowers.size!==4){$('prepCount').textContent='لازم تختار 4 دفاعات بالضبط';return}$('prep').style.display='none';window.__jungleChosenTowers=[...chosenTowers];reset();money=(stage.bonus||gameMode==='boss')?300:150;TT.forEach((t,i)=>{const b=$('tower-'+i);if(b){const allowed=chosenTowers.has(i);b.classList.toggle('tower-hidden',!allowed);b.hidden=!allowed;b.style.display=allowed?'':'none';}});renderAbilityBar();ui()};
 $('prepCancel').onclick=()=>{$('prep').style.display='none';openMap()};
-function playBonus(k){inGame=true;si=(k+1)*10-1;stage=BONUS[k];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
-function play(i){inGame=true;si=i;stage=STAGES[i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
-function playMode(i){inGame=true;si=i;stage=MODE_STAGES[gameMode][i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
+function playBonus(k){bumpDailyOnly('plays');inGame=true;si=(k+1)*10-1;stage=BONUS[k];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
+function play(i){bumpDailyOnly('plays');inGame=true;si=i;stage=STAGES[i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
+function playMode(i){bumpDailyOnly('plays');inGame=true;si=i;stage=MODE_STAGES[gameMode][i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
 
 
 // Dedicated soldier row: select a unit, then place it on an unoccupied path tile.
@@ -386,7 +386,7 @@ function modesPanel(){showPanel('🎮 أوضاع اللعب الأخرى',`<p cl
 // Definitions are intentionally data-driven so the first milestones can be rebalanced later.
 const DAILY_POOL={
 easy:[
-{id:'d_e1',name:'بداية المعركة',desc:'العب مرحلة واحدة',metric:'wins',target:1,reward:3},
+{id:'d_e1',name:'بداية المعركة',desc:'العب مرحلة واحدة',metric:'plays',target:1,reward:3},
 {id:'d_e2',name:'صياد الوحوش',desc:'اقتل 10 أعداء',metric:'kills',target:10,reward:3},
 {id:'d_e3',name:'جامع الذهب',desc:'اجمع 100 ذهب',metric:'gold',target:100,reward:3},
 {id:'d_e4',name:'أول انتصار',desc:'اربح مرحلة واحدة',metric:'wins',target:1,reward:3},
