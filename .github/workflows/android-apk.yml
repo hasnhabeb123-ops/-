@@ -55,7 +55,7 @@ jobs:
           retention-days: 30
 
   test-signed-release:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))) || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Verify signing secrets
@@ -117,7 +117,7 @@ jobs:
           retention-days: 30
 
   publish-release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-latest
     steps:
       - name: Verify signing secrets
@@ -167,8 +167,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/release/app-release.apk
-          tag_name: v0.0.1-build-${{ github.run_number }}
-          name: JUNGLE SIEGE 0.0.1 Build ${{ github.run_number }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.0.1-build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('JUNGLE SIEGE {0}', github.ref_name) || format('JUNGLE SIEGE 0.0.1 Build {0}', github.run_number) }}
+          overwrite_files: true
           body: Automated APK built from main commit ${{ github.sha }}
           generate_release_notes: false
           
