@@ -323,7 +323,7 @@ function resolveMeteorTarget(x,y){
  if(pendingAbilityTarget!==1)return false;
  const radius=2.6,targets=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x-.5,e.y-y-.5)<=radius);
  if(!targets.length){pendingAbilityTarget=null;toast('ما في أعداء ضمن منطقة النيزك؛ اختر مكاناً أقرب');return true}
- const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills)}};
+ const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
  targets.forEach(e=>{e.hp-=80;if(e.hp<=0)kill(e)});
  pendingAbilityTarget=null;abilityStock[1]--;bumpAchievement('abilitiesUsed');jsSound('ability');saveMeta();renderAbilityBar();ui();draw3d();toast('☄️ نيزك أصاب '+targets.length+' أعداء');return true
 }
