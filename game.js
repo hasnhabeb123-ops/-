@@ -312,7 +312,7 @@ const abilityCosts=[5,6,4,5], abilityNames=['❄️ جليد','☄️ نيزك',
 let pendingAbilityTarget=null;
 function useAbility(i){
  if(over||!abilityStock[i]||$('lm').style.display==='flex')return;
- if(i===1){if(!enemies.some(e=>!e.dead)){toast('لا يوجد أعداء لاستهدافهم');return}pendingAbilityTarget=1;toast('☄️ اختر مكان سقوط النيزك على الخريطة');return}
+ if(i===1||i===3){if(!enemies.some(e=>!e.dead)){toast('لا يوجد أعداء لاستهدافهم');return}pendingAbilityTarget=i;toast(i===1?'☄️ اختر مكان سقوط النيزك على الخريطة':'⚡ اختر مكان الصاعقة على الخريطة');return}
  const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
  const hurt=d=>enemies.forEach(e=>{if(e.dead)return;e.hp-=d;if(e.hp<=0)kill(e)});
  if(i===0){if(!enemies.length)return;enemies.forEach(e=>{e.heroSlow=4.5})}
@@ -320,12 +320,12 @@ function useAbility(i){
  else{if(!enemies.length)return;hurt(45)}
  jsSound('ability');bumpAchievement('abilitiesUsed');abilityStock[i]--;saveMeta();renderAbilityBar();ui();draw3d()}
 function resolveMeteorTarget(x,y){
- if(pendingAbilityTarget!==1)return false;
- const radius=2.6,targets=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x-.5,e.y-y-.5)<=radius);
- if(!targets.length){pendingAbilityTarget=null;toast('ما في أعداء ضمن منطقة النيزك؛ اختر مكاناً أقرب');return true}
+ if(pendingAbilityTarget!==1&&pendingAbilityTarget!==3)return false;
+ const ability=pendingAbilityTarget,radius=ability===1?2.6:1.9,damage=ability===1?80:45,targets=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x-.5,e.y-y-.5)<=radius);
+ if(!targets.length){pendingAbilityTarget=null;toast('ما في أعداء ضمن منطقة الضربة؛ اختر مكاناً أقرب');return true}
  const kill=e=>{if(!e.dead){e.dead=true;const bounty=Math.round(ET[e.k].rew*stage.rw);money+=bounty;bumpAchievement('kills');bumpAchievement('goldCollected',bounty);if(e.isBoss)bumpAchievement('bossKills')}};
- targets.forEach(e=>{e.hp-=80;if(e.hp<=0)kill(e)});
- pendingAbilityTarget=null;abilityStock[1]--;bumpAchievement('abilitiesUsed');jsSound('ability');saveMeta();renderAbilityBar();ui();draw3d();toast('☄️ نيزك أصاب '+targets.length+' أعداء');return true
+ targets.forEach(e=>{e.hp-=damage;if(e.hp<=0)kill(e)});
+ pendingAbilityTarget=null;abilityStock[ability]--;bumpAchievement('abilitiesUsed');jsSound('ability');saveMeta();renderAbilityBar();ui();draw3d();toast((ability===1?'☄️ النيزك':'⚡ الصاعقة')+' أصابت '+targets.length+' أعداء');return true
 }
 function renderAbilityBar(){const bar=$('abilityBar');bar.innerHTML='';abilityNames.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n+' ×'+abilityStock[i];b.disabled=!abilityStock[i];b.onclick=()=>useAbility(i);bar.appendChild(b)});bar.style.display=abilityStock.some(n=>n>0)?'flex':'none'}
 function renderPrep(){const grid=$('prepTowers');grid.innerHTML='';TT.forEach((t,i)=>{const b=document.createElement('button');b.className=chosenTowers.has(i)?'chosen':'';b.innerHTML=`<span style="font-size:21px">${t.icon}</span><br>${t.n}<br><small>${t.cost} 🪙</small>`;b.onclick=()=>{if(chosenTowers.has(i))chosenTowers.delete(i);else if(chosenTowers.size<4)chosenTowers.add(i);else{$('prepCount').textContent='اختر 4 فقط؛ شيل واحد أولًا';return}renderPrep()};grid.appendChild(b)});$('prepCount').textContent=`الدفاعات المختارة: ${chosenTowers.size} / 4`;$('prepMoney').textContent='💎 جواهرك: '+gems;document.querySelectorAll('#prepAbilities button').forEach((b,i)=>{b.innerHTML=abilityNames[i]+'<br><small>'+abilityCosts[i]+' 💎 · عندك '+abilityStock[i]+'</small>';b.classList.toggle('bought',abilityStock[i]>0)})}
