@@ -220,9 +220,11 @@ function makeShot(b){const g=new THREE.Group(),color=mat(b.c),size=.09+.025*b.l,
 function syncShotMeshes(){for(const [b,g] of shotMeshes){if(!shots.includes(b)){shotGroup.remove(g);shotMeshes.delete(b)}}for(const b of shots)if(!shotMeshes.has(b))makeShot(b)}
 function fit(){
  const landscape=innerWidth>innerHeight;document.body.classList.toggle('landscape',landscape);
+ const battle=document.body.classList.contains('battle-landscape')&&landscape;
  const availW=Math.max(220,innerWidth-14);const ids=['hud','waveControls','bar','soldierDeck','abilityBar','intermission','sel'];
  if(landscape){
-  const w=Math.floor(Math.min(innerWidth*.72,innerHeight*.94*ROWS/COLS));const h=Math.floor(w*COLS/ROWS);
+  const w=Math.floor(battle?innerWidth:Math.min(innerWidth*.72,innerHeight*.94*ROWS/COLS));
+  const h=Math.floor(battle?innerHeight:w*COLS/ROWS);
   $('wrap').style.width=w+'px';$('wrap').style.height=h+'px';cv.style.width=w+'px';cv.style.height=h+'px';renderer.setSize(w,h,false);
   camera.left=-ROWS/2;camera.right=ROWS/2;camera.top=COLS/2;camera.bottom=-COLS/2;camera.updateProjectionMatrix();camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
   for(const id of ids)$(id).style.width='100%';
