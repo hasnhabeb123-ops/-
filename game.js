@@ -334,7 +334,7 @@ $('prepStart').onclick=()=>{if(chosenTowers.size!==4){$('prepCount').textContent
 $('prepCancel').onclick=()=>{$('prep').style.display='none';pendingAbilityTarget=null;inGame=false;active=false;intermissionTimer=0;speed=1;battleOrientation(false);openMap();$('splash').style.display='none'};
 function playBonus(k){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=(k+1)*10-1;stage=BONUS[k];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
 function play(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;stage=STAGES[i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
-function playMode(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;stage=MODE_STAGES[gameMode][i];setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
+function playMode(i){battleOrientation(true);bumpDailyOnly('plays');inGame=true;si=i;if(gameMode==='survival'){stage={...MODE_STAGES.survival[0],n:'طور البقاء · صمود لا نهائي',waves:999,hp:1,rw:1,wp:ROUTES[Math.floor(Math.random()*ROUTES.length)]}}else{stage=MODE_STAGES[gameMode][i]}setMap(stage.wp);$('lm').style.display='none';reset();fit();showPrep()}
 
 
 // Dedicated soldier row: select a unit, then place it on an unoccupied path tile.
