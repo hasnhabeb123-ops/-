@@ -336,26 +336,6 @@ $('earlyWave').onclick=()=>{if(intermissionTimer>0&&!active){startWave()}};
 
 // Unit placement and progression UI. Placement uses the same map pointer as towers.
 function placeUnit(type,x,y){toast('نشر الجنود غير متاح في هذا الطور');unitBuild=null;return false}
- if(active){toast('انتظر بين الجولات لنشر الجنود');unitBuild=null;return false}
- const cfg=UNIT[type],cost=cfg.cost;
- if(money<cost){toast('الذهب لا يكفي لشراء الجندي');return false}
- if(!road.has(x+','+y)){toast('الجنود يجب أن يتمركزوا على مسار الأعداء');return false}
- if(towers.some(q=>q.x===x&&q.y===y)||soldiers.some(q=>q.x===x&&q.y===y)){toast('هذا المكان مشغول');return false}
- money-=cost;jsSound('buy');bumpAchievement('soldiersBought');
- const lv=extra.unitLevels[type]||1,scale=1+(lv-1)*.22;
- const unit={type,x,y,cd:0,hp:cfg.hp*scale,max:cfg.hp*scale,level:lv,dead:false};
- soldiers.push(unit);
- const g=new THREE.Group();
- const bodyMat=mat(type==='archer'?0xd9a64a:type==='swords'?0xcbd3df:0x5da982,.65,.12);
- const armorMat=mat(type==='archer'?0x78502c:type==='swords'?0x65758c:0x345d49,.55,.35);
- addMesh(g,geo.sphere,bodyMat,0,.34,0,.22,.28,.2);
- addMesh(g,geo.box,armorMat,0,.32,-.02,.34,.3,.22);
- addMesh(g,geo.sphere,mat(0xe4b68b),0,.63,-.015,.16,.16,.16);
- if(type==='archer'){addMesh(g,geo.rod,mat(0x8b572e),.25,.45,0,.6,.65,.6);addMesh(g,geo.rod,mat(0xd8c08a),.25,.45,0,.12,.8,.12)}
- else {addMesh(g,geo.rod,mat(0xbac7d4),.28,.48,-.08,.18,1.35,.18);addMesh(g,geo.box,armorMat,-.22,.34,-.04,.18,.35,.12)}
- const hpBack=addMesh(g,geo.box,mat(0x101b25,.5,.15),0,1.02,0,.58,.055,.045);const hpFill=addMesh(g,geo.box,mat(0x37d8f4,.35,.12),0,1.035,0,.52,.065,.05);unit.hpBarBack=hpBack;unit.hpBarFill=hpFill;g.position.set(x+.5,0,y+.5);enemyGroup.add(g);unit.mesh=g;soldierMeshes.push(g);
- unitBuild=null;ui();toast(cfg.icon+' تم نشر '+cfg.name+' على المسار');return true
-}
 function showPanel(title,html){$('extraTitle').textContent=title;$('extraBody').innerHTML=html;$('extraPanel').classList.add('open')}
 function shopPanel(){showPanel('🛒 متجر الجواهر التجريبي',`<p class="extraNote">رصيدك الحالي: <b>${gems} 💎</b><br>المتجر تجريبي بالكامل؛ الضغط على شراء يضيف الجواهر للتجربة فقط ولا يسحب أي أموال.</p><div class="extraRow"><span>💎 80 جوهرة <small>حزمة المستكشف</small></span><button data-demo-gem="80">$0.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 450 جوهرة <small>حزمة المغامر</small></span><button data-demo-gem="450">$4.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 1,000 جوهرة <small>حزمة المحارب</small></span><button data-demo-gem="1000">$9.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 2,500 جوهرة <small>حزمة الملك</small></span><button data-demo-gem="2500">$19.99 · شراء تجريبي</button></div><p class="extraNote">لا توجد بوابة دفع حقيقية أو عملية مالية. هذه المحاكاة لا تخصم أي مبلغ.</p>`);$('extraBody').querySelectorAll('[data-demo-gem]').forEach(b=>b.onclick=()=>{const amount=Number(b.dataset.demoGem)||0;if(!amount)return;gems+=amount;saveMeta();shopPanel();toast('💎 تمت إضافة '+amount+' جوهرة تجريبياً')})}
 function unitsPanel(){showPanel('🪖 قيادة الجنود',`<p class="extraNote">اختر نوع الجندي ثم اضغط على خانة من مسار الأعداء نفسه. الجنود يقاتلون الوحوش ويمكن أن يموتوا أثناء المعركة.</p><div class="extraGrid">${Object.entries(UNIT).map(([k,v])=>`<button data-unit="${k}">${v.icon} ${v.name}<br>${v.cost} 🪙 · ${soldiers.filter(u=>u.type===k).length} منشور</button>`).join('')}</div><div class="extraRow"><span>نقاط التطوير الدائمة: ${extra.unitPoints}</span><button id="unitUpgradeOpen">تطوير الجنود</button></div><div class="extraRow"><span>إزالة آخر جندي منشور</span><button id="unitRemove">إزالة</button></div>`);$('extraBody').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{unitBuild=b.dataset.unit;$('extraPanel').classList.remove('open');toast('حدد خانة على مسار الأعداء لنشر '+UNIT[unitBuild].name)});$('unitUpgradeOpen').onclick=()=>unitUpgradePanel();$('unitRemove').onclick=()=>{if(!soldiers.length)return toast('لا يوجد جنود');const u=soldiers.pop();if(u.mesh){enemyGroup.remove(u.mesh);u.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}soldierMeshes=soldiers.map(u=>u.mesh).filter(Boolean);unitsPanel()}}
