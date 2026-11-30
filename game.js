@@ -182,7 +182,7 @@ function makeTower(t){
  const range=new THREE.Mesh(new THREE.TorusGeometry(1,.045,8,128),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.95,depthTest:false}));range.rotation.x=Math.PI/2;range.position.y=.065;range.scale.set(TT[t.k].r,TT[t.k].r,1);range.visible=false;range.renderOrder=20;g.add(range);g.userData.rangeRing=range;
  towerGroup.add(g);towerMeshes.set(t,g);return g}
 
-function syncTowerMeshes(){for(const [t,g] of towerMeshes){if(!towers.includes(t)){towerGroup.remove(g);towerMeshes.delete(t)}}for(const t of towers){const old=towerMeshes.get(t);if(!old||old.userData.level!==t.l){if(old){towerGroup.remove(old);towerMeshes.delete(t)}makeTower(t)}}for(const [t,g] of towerMeshes){g.position.set(t.x+.5,0,t.y+.5);g.userData.marker.visible=t===sel||t===mv;g.userData.marker.material.color.setHex(mv===t?0xffd166:0x6cf0c4);g.userData.rangeRing.visible=t===sel;g.userData.rangeRing.scale.set(TT[t.k].r,TT[t.k].r,1);}}
+function syncTowerMeshes(){for(const [t,g] of towerMeshes){if(!towers.includes(t)){towerGroup.remove(g);towerMeshes.delete(t)}}for(const t of towers){const old=towerMeshes.get(t);if(!old||old.userData.level!==t.l){if(old){towerGroup.remove(old);towerMeshes.delete(t)}makeTower(t)}}for(const [t,g] of towerMeshes){g.position.set(t.x+.5,0,t.y+.5);g.userData.marker.visible=t===sel||t===mv;g.userData.marker.material.color.setHex(mv===t?0xffd166:0x6cf0c4);g.userData.rangeRing.visible=t===sel;g.userData.rangeRing.scale.set(stat(t).r,stat(t).r,1);}}
 function makeEnemy(e){
  const g=new THREE.Group(),cfg=ET[e.k],body=mat(cfg.color),dark=mat(0x26313b),eye=mat(0xfff3bd),accent=mat(0xffffff);
  const orb=(x,y,z,r,m=body,sx=1,sy=1,sz=1)=>addMesh(g,new THREE.SphereGeometry(r,8,6),m,x,y,z,sx,sy,sz);
