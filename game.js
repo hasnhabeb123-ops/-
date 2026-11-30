@@ -87,6 +87,7 @@ if(!extra||typeof extra!=='object')extra={coins:0,units:{infantry:0,archer:0,swo
 extra.units=extra.units||{infantry:0,archer:0,swords:0};extra.ach=extra.ach||{kills:0,wins:0,boss:0,clean:0};extra.claimed=extra.claimed||{};
 extra.unitPoints=Number.isFinite(extra.unitPoints)?extra.unitPoints:0;
 extra.unitLevels=extra.unitLevels||{infantry:1,archer:1,swords:1};
+extra.unitSpecializations=extra.unitSpecializations||{};
 const saveExtra=()=>{try{localStorage.setItem('js-extra-v1',JSON.stringify(extra))}catch{}};
 let soldiers=[],soldierMeshes=[],unitBuild=null,gameMode='campaign',modeWave=0,bossRewarded=false,sessionKills=0,panelFromHome=false;
 const UNIT={infantry:{name:'مشاة',icon:'🪖',cost:65,hp:95,range:1.55,dmg:13,rate:.8},archer:{name:'رامٍ',icon:'🏹',cost:85,hp:55,range:3.3,dmg:17,rate:1.15},swords:{name:'مبارز',icon:'⚔️',cost:75,hp:125,range:1.2,dmg:24,rate:1.05}};
@@ -348,7 +349,25 @@ $('earlyWave').onclick=()=>{if(intermissionTimer>0&&!active){startWave()}};
 function placeUnit(type,x,y){toast('نشر الجنود غير متاح في هذا الطور');unitBuild=null;return false}
 function showPanel(title,html){$('extraTitle').textContent=title;$('extraBody').innerHTML=html;$('extraPanel').classList.add('open')}
 function shopPanel(){showPanel('🛒 متجر الجواهر التجريبي',`<p class="extraNote">رصيدك الحالي: <b>${gems} 💎</b><br>المتجر تجريبي بالكامل؛ الضغط على شراء يضيف الجواهر للتجربة فقط ولا يسحب أي أموال.</p><div class="extraRow"><span>💎 80 جوهرة <small>حزمة المستكشف</small></span><button data-demo-gem="80">$0.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 450 جوهرة <small>حزمة المغامر</small></span><button data-demo-gem="450">$4.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 1,000 جوهرة <small>حزمة المحارب</small></span><button data-demo-gem="1000">$9.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 2,500 جوهرة <small>حزمة الملك</small></span><button data-demo-gem="2500">$19.99 · شراء تجريبي</button></div><p class="extraNote">لا توجد بوابة دفع حقيقية أو عملية مالية. هذه المحاكاة لا تخصم أي مبلغ.</p>`);$('extraBody').querySelectorAll('[data-demo-gem]').forEach(b=>b.onclick=()=>{const amount=Number(b.dataset.demoGem)||0;if(!amount)return;gems+=amount;saveMeta();shopPanel();toast('💎 تمت إضافة '+amount+' جوهرة تجريبياً')})}
-function unitsPanel(){showPanel('🪖 قيادة الجنود',`<p class="extraNote">نظام نشر الجنود داخل المعركة غير مفعّل حالياً في هذا الإصدار؛ لا تختَر الجندي على أساس أنه قابل للنشر الآن. يمكنك مراجعة التطوير الدائم فقط.</p><div class="extraGrid">${Object.entries(UNIT).map(([k,v])=>`<button data-unit="${k}">${v.icon} ${v.name}<br>${v.cost} 🪙 · ${soldiers.filter(u=>u.type===k).length} منشور</button>`).join('')}</div><div class="extraRow"><span>نقاط التطوير الدائمة: ${extra.unitPoints}</span><button id="unitUpgradeOpen">تطوير الجنود</button></div><div class="extraRow"><span>إزالة آخر جندي منشور</span><button id="unitRemove">إزالة</button></div>`);$('extraBody').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>toast('نشر الجنود غير متاح حالياً في هذا الإصدار'));$('unitUpgradeOpen').onclick=()=>unitUpgradePanel();$('unitRemove').onclick=()=>{if(!soldiers.length)return toast('لا يوجد جنود');const u=soldiers.pop();if(u.mesh){enemyGroup.remove(u.mesh);u.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}soldierMeshes=soldiers.map(u=>u.mesh).filter(Boolean);unitsPanel()}}
+const UNIT_SPECIALIZATIONS={
+ infantry:[{id:'guardian',name:'حارس',desc:'تركيز على التحمل وحماية الصف الأمامي',bonus:'صحة أعلى'},{id:'vanguard',name:'طليعة',desc:'مقاتل هجومي لاقتحام خطوط العدو',bonus:'ضرر أعلى'}],
+ archer:[{id:'marksman',name:'قنّاص',desc:'تخصص إصابة الأهداف القوية من بعيد',bonus:'مدى وضرر أعلى'},{id:'volley',name:'رامي السهام',desc:'تخصص ضغط هجومي متواصل',bonus:'سرعة هجوم أعلى'}],
+ swords:[{id:'duelist',name:'مبارز',desc:'مقاتل سريع للمواجهات الفردية',bonus:'سرعة وضرر أعلى'},{id:'bulwark',name:'درع',desc:'مقاتل ثقيل يصمد في المقدمة',bonus:'صحة أعلى'}]
+};
+function unitsPanel(){
+ const cards=Object.entries(UNIT).map(([k,v])=>{
+  const lv=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1)),selected=extra.unitSpecializations[k]||'';
+  const choices=UNIT_SPECIALIZATIONS[k].map(o=>`<button class="extraChoice ${selected===o.id?'active':''}" data-special-unit="${k}" data-special="${o.id}" ${lv<3?'disabled':''}><b>${o.name}</b><small>${o.desc}</small><em>${o.bonus}</em></button>`).join('');
+  return `<section class="extraUnit"><div class="extraUnitHead"><strong>${v.icon} ${v.name}</strong><small>المستوى ${lv}/5 · ${lv<3?'التخصص يفتح بالمستوى 3':selected?UNIT_SPECIALIZATIONS[k].find(o=>o.id===selected)?.name:'اختر تخصصاً'}</small></div><div class="extraChoiceGrid">${choices}</div></section>`
+ }).join('');
+ showPanel('🪖 قيادة الجيش',`<p class="extraNote">تجهيزات وتخصصات الجنود الدائمة. اختر تخصصاً لكل فئة بعد وصولها للمستوى 3. نشر الجنود والقتال ضمن طور الجيش المستقل ما زالا قيد التطوير.</p>${cards}<div class="extraRow"><span>⭐ نقاط التطوير المتاحة: <b>${extra.unitPoints}</b></span><button id="unitUpgradeOpen">تطوير الفئات</button></div>`);
+ $('extraBody').querySelectorAll('[data-special-unit]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.specialUnit,id=b.dataset.special,lv=Number(extra.unitLevels[k])||1;
+  if(lv<3)return toast('ارفع مستوى هذه الفئة إلى 3 أولاً');
+  extra.unitSpecializations[k]=id;saveExtra();unitsPanel();toast('تم اعتماد تخصص '+UNIT_SPECIALIZATIONS[k].find(o=>o.id===id).name);
+ });
+ $('unitUpgradeOpen').onclick=()=>unitUpgradePanel();
+}
 function unitUpgradePanel(){
  let chosen=window.__jsChosenUnit||'infantry';
  const render=()=>{
