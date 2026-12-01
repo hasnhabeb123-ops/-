@@ -428,18 +428,18 @@ body.battle-landscape #splash{display:none!important}
  body.battle-landscape #bar,body.battle-landscape #waveControls,body.battle-landscape #abilityBar,
  body.battle-landscape #intermission,body.battle-landscape #sel{
   position:fixed!important;z-index:8!important;box-sizing:border-box!important;margin:0!important;width:auto!important;max-width:none!important;
-  min-height:0!important;order:0!important;background:rgba(8,20,14,.66)!important;border:1px solid rgba(213,189,128,.28)!important;
+  min-height:0!important;order:0!important;background:rgba(8,20,14,.46)!important;border:1px solid rgba(213,189,128,.22)!important;
   border-radius:14px!important;box-shadow:0 4px 14px rgba(0,0,0,.45)!important;padding:5px!important}
 
- /* towers: left column, centred vertically */
- body.battle-landscape #bar{display:flex!important;left:var(--eL)!important;right:auto!important;top:50%!important;bottom:auto!important;
-  transform:translateY(-50%)!important;gap:0!important;max-height:calc(100dvh - 120px)!important;overflow:visible!important}
- body.battle-landscape #bar #towerDeck{display:flex!important;flex-direction:column!important;gap:5px!important;width:auto!important;max-width:none!important;
-  max-height:calc(100dvh - 130px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:0!important;flex:none!important}
+ /* towers: compact strip at the bottom centre (left/top edges stay free for the castle gate and the enemy entrance) */
+ body.battle-landscape #bar{display:flex!important;left:50%!important;right:auto!important;top:auto!important;bottom:var(--eB)!important;
+  transform:translateX(-50%)!important;gap:0!important;max-width:calc(100vw - 440px)!important;padding:4px!important;overflow:visible!important}
+ body.battle-landscape #bar #towerDeck{display:flex!important;flex-direction:row!important;gap:5px!important;width:auto!important;max-width:none!important;
+  max-height:none!important;overflow:visible!important;padding:0!important;flex:none!important;flex-wrap:nowrap!important}
  body.battle-landscape #towerDeck button{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  gap:0!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:50px!important;min-height:50px!important;max-height:50px!important;
+  gap:0!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:48px!important;min-height:48px!important;max-height:48px!important;
   padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;border-radius:11px!important}
- body.battle-landscape #towerDeck button .ico{font-size:20px!important;line-height:1.05!important}
+ body.battle-landscape #towerDeck button .ico{font-size:19px!important;line-height:1.05!important}
  body.battle-landscape #towerDeck button span:not(.ico):not(.sub){display:none!important}
  body.battle-landscape #towerDeck button .sub{font-size:10px!important;margin:0!important;color:#ffe9a6!important;white-space:nowrap!important}
  body.battle-landscape #towerDeck button.tower-hidden,body.battle-landscape #towerDeck button[hidden]{display:none!important}
@@ -469,12 +469,12 @@ body.battle-landscape #splash{display:none!important}
 
  /* selected-tower actions: bottom centre, only while something is selected */
  body.battle-landscape #sel{display:none!important}
- body.battle-landscape #sel.act{display:flex!important;left:50%!important;right:auto!important;bottom:var(--eB)!important;top:auto!important;
-  transform:translateX(-50%)!important;max-width:calc(100vw - 460px)!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
+ body.battle-landscape #sel.act{display:flex!important;left:50%!important;right:auto!important;bottom:calc(var(--eB) + 62px)!important;top:auto!important;
+  transform:translateX(-50%)!important;max-width:calc(100vw - 300px)!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
  body.battle-landscape #sel.act button{min-height:30px!important;padding:3px 8px!important;font-size:11px!important;border-radius:9px!important}
 
- /* sound control: small, top-left next to the gold badge (it used to cover the wave start button) */
- body.battle-landscape #js-audio-panel{left:calc(var(--eL) + 76px)!important;right:auto!important;top:var(--eT)!important;bottom:auto!important;
+ /* sound control: small, bottom-left next to the leader-skill button (it used to cover the wave start button) */
+ body.battle-landscape #js-audio-panel{left:calc(var(--eL) + 96px)!important;right:auto!important;top:auto!important;bottom:var(--eB)!important;
   padding:3px 6px!important;gap:5px!important;border-radius:10px!important;opacity:.88!important;z-index:30!important}
  body.battle-landscape #js-audio-panel button{padding:3px 7px!important;font-size:14px!important;line-height:1.1!important}
  body.battle-landscape #js-audio-panel input{width:64px!important}
