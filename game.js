@@ -606,7 +606,7 @@ function refreshHomeProfile(){const wins=Math.max(0,Number(extra.ach.wins)||0),p
 try{(function(){const wrap=$('wrap');if(!wrap)return;const coin=$('coinHud');if(coin){coin.removeAttribute('style');coin.className='ov-badge';wrap.appendChild(coin)}const hp=$('lv')&&$('lv').parentElement;if(hp){hp.id='heartHud';hp.className='ov-badge';wrap.appendChild(hp)}const rp=$('wv')&&$('wv').parentElement;if(rp){rp.id='roundHud';rp.className='ov-badge';while(rp.firstChild&&rp.firstChild!==$('wv'))rp.removeChild(rp.firstChild);rp.style.display='none';wrap.appendChild(rp)}const mb=$('mb');if(mb)wrap.appendChild(mb)})()}catch(e){console.error(e)}
 $('homeLevels').onclick=()=>{panelFromHome=false;$('splash').style.display='none';gameMode='campaign';openMap()};
  $('homeModes').onclick=()=>{panelFromHome=true;$('splash').style.display='none';modesPanel()};
- $('homeUnits').onclick=()=>{panelFromHome=true;$('splash').style.display='none';unitUpgradePanel()};
+ $('homeUnits').onclick=()=>{panelFromHome=false;$('splash').style.display='none';if(window.__launchSoldierArena)window.__launchSoldierArena()};
  $('homeShop').onclick=()=>{panelFromHome=true;$('splash').style.display='none';shopPanel()};
  $('homeAch').onclick=()=>{panelFromHome=true;$('splash').style.display='none';achHub()};
  $('homeGemPlus').onclick=()=>{panelFromHome=true;$('splash').style.display='none';shopPanel()};
