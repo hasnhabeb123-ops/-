@@ -402,129 +402,100 @@ body{justify-content:flex-start;gap:5px;min-height:100dvh;height:100dvh;overflow
 .achDivider{text-align:center;color:#c5a35b;font-weight:900;letter-spacing:2px;margin:12px 0 18px;font-size:13px}
 .achReadyList{margin-bottom:0}.achRestList{margin-top:0}
 
-/* ULTRA alpha: compact native landscape battlefield sidebar; prevent control collisions */
-body.battle-landscape{overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}body.battle-landscape #splash{display:none!important}
-@media (orientation:landscape){body.battle-landscape{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,24vw);grid-template-rows:auto auto auto;align-content:stretch;justify-items:stretch;gap:4px;padding:4px;max-height:100dvh;}body.battle-landscape #wrap{grid-column:1;grid-row:1/4;width:100%!important;height:100%!important;min-height:0;border-radius:12px;}body.battle-landscape #wrap canvas{width:100%!important;height:100%!important;}body.battle-landscape #bar,body.battle-landscape #waveControls,body.battle-landscape #abilityBar,body.battle-landscape #sel,body.battle-landscape #intermission{grid-column:2;width:100%!important;max-width:none!important;margin:0;min-width:0;overflow:auto;}body.battle-landscape #bar{grid-row:1;align-self:start;}body.battle-landscape #bar #towerDeck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow:auto;}body.battle-landscape #towerDeck button{min-width:0;width:100%;min-height:38px;font-size:10px;}body.battle-landscape #waveControls{grid-row:2;align-self:start;display:flex;flex-direction:column;gap:5px;}body.battle-landscape #waveControls #nw{min-height:40px;width:100%;}body.battle-landscape #speedChoices{flex-wrap:wrap;justify-content:center;}body.battle-landscape #speedChoices button{flex:1 1 28%;min-width:0;padding:5px;}body.battle-landscape #abilityBar{grid-column:2;grid-row:3;align-self:start;flex-wrap:wrap;margin:0;max-height:30dvh;}body.battle-landscape #abilityBar button{min-width:0;flex:1 1 45%;font-size:10px;}body.battle-landscape #sel{grid-column:2;grid-row:3;align-self:end;display:none;}body.battle-landscape #intermission{grid-column:2;grid-row:2;align-self:center;display:flex;flex-wrap:wrap;font-size:11px;}body.battle-landscape #soldierDeck{display:none!important;}body.battle-landscape #hint{display:none;}body.battle-landscape #wrap #mb{top:4px;right:4px;}body.battle-landscape #ov{padding:10px;}body.battle-landscape #prep{padding:8px;overflow:auto;}body.battle-landscape #prepbox{max-width:95vw;max-height:95dvh;overflow:auto;}body.battle-landscape #prepTowers{grid-template-columns:repeat(4,minmax(0,1fr));}}
-body.battle-landscape{overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}body.battle-landscape #splash{display:none!important}
-@media (orientation:landscape){body.battle-landscape{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,27vw);grid-template-rows:auto minmax(0,1fr);align-content:stretch;justify-items:stretch;gap:4px;padding:4px;max-height:100dvh;}body.battle-landscape #wrap{grid-column:1;grid-row:1/3;width:100%!important;height:100%!important;min-height:0;border-radius:12px;}body.battle-landscape #wrap canvas{width:100%!important;height:100%!important;}body.battle-landscape #bar,body.battle-landscape #waveControls,body.battle-landscape #abilityBar,body.battle-landscape #sel,body.battle-landscape #intermission{grid-column:2;width:100%!important;max-width:none!important;margin:0;min-width:0;overflow:auto;}body.battle-landscape #bar{grid-row:1;align-self:start;}body.battle-landscape #bar #towerDeck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow:auto;}body.battle-landscape #towerDeck button{min-width:0;width:100%;min-height:42px;font-size:10px;}body.battle-landscape #waveControls{grid-row:2;align-self:start;display:flex;flex-direction:column;gap:5px;}body.battle-landscape #waveControls #nw{min-height:44px;width:100%;}body.battle-landscape #speedChoices{flex-wrap:wrap;justify-content:center;}body.battle-landscape #speedChoices button{flex:1 1 28%;min-width:0;padding:5px;}body.battle-landscape #abilityBar{grid-column:2;grid-row:2;align-self:end;flex-wrap:wrap;margin:0;}body.battle-landscape #abilityBar button{min-width:0;flex:1 1 45%;font-size:10px;}body.battle-landscape #sel{grid-column:2;grid-row:2;align-self:end;display:none;}body.battle-landscape #intermission{grid-column:2;grid-row:2;align-self:center;display:flex;flex-wrap:wrap;font-size:11px;}body.battle-landscape #soldierDeck{display:none!important;}body.battle-landscape #hint{display:none;}body.battle-landscape #wrap #mb{top:4px;right:4px;}body.battle-landscape #ov{padding:10px;}body.battle-landscape #prep{padding:8px;overflow:auto;}body.battle-landscape #prepbox{max-width:95vw;max-height:95dvh;overflow:auto;}body.battle-landscape #prepTowers{grid-template-columns:repeat(4,minmax(0,1fr));}}
-
-/* ULTRA layout safety override: reserve a separate sidebar row for each control group */
-@media (orientation:landscape){body.battle-landscape{grid-template-columns:minmax(0,1fr) minmax(150px,27vw);grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh;max-height:100dvh;}body.battle-landscape #wrap{grid-row:1/5;min-height:0;}body.battle-landscape #bar{grid-row:1;max-height:34dvh;}body.battle-landscape #waveControls{grid-row:2;align-self:start;}body.battle-landscape #intermission{grid-row:3;align-self:start;}body.battle-landscape #abilityBar{grid-row:4;align-self:stretch;max-height:none;overflow-y:auto;}}
-
-/* ULTRA 0.1.5 rapid battle-layout patch: map-first landscape, no roadside soldier deck */
+/* ===================== ULTRA 0.2 — landscape battle =====================
+   Full-screen map; every control floats on the map edges. Replaces all older battle-landscape rules. */
 #soldierDeck{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
-body.battle-landscape{gap:4px;padding:4px;overflow:hidden;}
-@media (orientation:landscape){body.battle-landscape{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(160px,.75fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;gap:4px;padding:4px;}
-body.battle-landscape #wrap{grid-column:1;grid-row:1 / span 3;justify-self:stretch;align-self:stretch;width:100%;height:100%;min-height:0;}
-body.battle-landscape #hud{grid-column:2;grid-row:1;}
-body.battle-landscape #waveControls{grid-column:2;grid-row:2;align-self:start;min-height:42px;}
-body.battle-landscape #bar{grid-column:2;grid-row:3;width:100%;max-height:30vh;overflow:auto;}
-body.battle-landscape #towerDeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:auto;max-height:30vh;}
-body.battle-landscape #towerDeck button{min-width:0;max-width:none;flex:auto;min-height:42px;padding:3px;font-size:clamp(8px,1.8vw,11px);}
-body.battle-landscape #towerDeck button .ico{font-size:clamp(15px,3vw,20px)}
-body.battle-landscape #abilityBar{grid-column:2;grid-row:3;align-self:end;display:flex;flex-wrap:wrap;overflow:auto;max-height:22vh;}
-body.battle-landscape #abilityBar button{flex:1 1 30%;min-width:0;min-height:38px;padding:3px;font-size:10px}
-body.battle-landscape #intermission,body.battle-landscape #sel{display:none!important}
-body.battle-landscape #hint{display:none}
-}
-
-/* 0.1.5 layout correction: separate inter-wave notice from abilities */
-@media (orientation:landscape){body.battle-landscape{grid-template-rows:auto auto auto auto auto!important;}
-body.battle-landscape #wrap{grid-row:1 / span 5!important;}
-body.battle-landscape #intermission{display:flex!important;grid-column:2!important;grid-row:4!important;align-self:start;flex-wrap:wrap;font-size:10px;padding:4px;}
-body.battle-landscape #abilityBar{grid-column:2!important;grid-row:5!important;align-self:start;max-height:24vh;}
-body.battle-landscape #sel{display:none!important;}
-}
-
-
-/* ULTRA 0.1.6: edge-to-edge battlefield with controls floating over the map */
+body.battle-landscape #splash{display:none!important}
 @media (orientation:landscape){
  body.battle-landscape{
-  display:block!important;position:fixed!important;inset:0!important;
-  width:100vw!important;height:100dvh!important;min-height:0!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  background:#101a16!important;
+  --eL:max(8px,env(safe-area-inset-left));--eR:max(8px,env(safe-area-inset-right));
+  --eT:max(6px,env(safe-area-inset-top));--eB:max(6px,env(safe-area-inset-bottom));
+  display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  min-height:0!important;margin:0!important;padding:0!important;gap:0!important;overflow:hidden!important;background:#16291e!important}
+ body.battle-landscape #hud,body.battle-landscape #hint,body.battle-landscape #extraControls{display:none!important}
+ body.battle-landscape #wrap{position:fixed!important;inset:0!important;z-index:1!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#16291e!important}
+ body.battle-landscape #wrap canvas{display:block!important;width:100%!important;height:100%!important}
+
+ /* small status badges on the map */
+ body.battle-landscape #wrap .ov-badge{font-size:12px!important;padding:3px 9px!important;border-radius:10px!important;line-height:1.2!important}
+ body.battle-landscape #wrap #coinHud{display:block!important;top:var(--eT)!important;left:var(--eL)!important}
+ body.battle-landscape #wrap #roundHud{top:var(--eT)!important}
+ body.battle-landscape #wrap #mb{top:var(--eT)!important;right:var(--eR)!important;left:auto!important;min-height:32px!important;min-width:38px!important;padding:2px 8px!important;font-size:15px!important}
+
+ /* common look of the floating panels */
+ body.battle-landscape #bar,body.battle-landscape #waveControls,body.battle-landscape #abilityBar,
+ body.battle-landscape #intermission,body.battle-landscape #sel{
+  position:fixed!important;z-index:8!important;box-sizing:border-box!important;margin:0!important;width:auto!important;max-width:none!important;
+  min-height:0!important;order:0!important;background:rgba(8,20,14,.66)!important;border:1px solid rgba(213,189,128,.28)!important;
+  border-radius:14px!important;box-shadow:0 4px 14px rgba(0,0,0,.45)!important;padding:5px!important}
+
+ /* towers: left column, centred vertically */
+ body.battle-landscape #bar{display:flex!important;left:var(--eL)!important;right:auto!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;gap:0!important;max-height:calc(100dvh - 120px)!important;overflow:visible!important}
+ body.battle-landscape #bar #towerDeck{display:flex!important;flex-direction:column!important;gap:5px!important;width:auto!important;max-width:none!important;
+  max-height:calc(100dvh - 130px)!important;overflow-x:hidden!important;overflow-y:auto!important;padding:0!important;flex:none!important}
+ body.battle-landscape #towerDeck button{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:0!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:50px!important;min-height:50px!important;max-height:50px!important;
+  padding:2px 1px!important;font-size:10px!important;line-height:1.1!important;border-radius:11px!important}
+ body.battle-landscape #towerDeck button .ico{font-size:20px!important;line-height:1.05!important}
+ body.battle-landscape #towerDeck button span:not(.ico):not(.sub){display:none!important}
+ body.battle-landscape #towerDeck button .sub{font-size:10px!important;margin:0!important;color:#ffe9a6!important;white-space:nowrap!important}
+ body.battle-landscape #towerDeck button.tower-hidden,body.battle-landscape #towerDeck button[hidden]{display:none!important}
+
+ /* abilities: right column under the map button (JS shows it only when you own charges) */
+ body.battle-landscape #abilityBar{right:var(--eR)!important;left:auto!important;top:calc(var(--eT) + 40px)!important;bottom:auto!important;
+  flex-direction:column!important;gap:5px!important;max-height:calc(100dvh - 130px)!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body.battle-landscape #abilityBar button{flex:0 0 auto!important;width:60px!important;min-width:60px!important;height:46px!important;min-height:46px!important;
+  padding:2px!important;font-size:10px!important;line-height:1.15!important;white-space:normal!important;border-radius:11px!important}
+
+ /* wave start / speed: bottom-right */
+ body.battle-landscape #waveControls{display:flex!important;right:var(--eR)!important;left:auto!important;bottom:var(--eB)!important;top:auto!important;
+  align-items:center!important;gap:5px!important}
+ body.battle-landscape #waveControls #nw{width:auto!important;min-width:132px!important;max-width:none!important;height:38px!important;min-height:38px!important;
+  padding:4px 14px!important;font-size:13px!important;border-radius:11px!important;white-space:nowrap!important}
+ body.battle-landscape #speedChoices{gap:4px!important;width:auto!important;flex:none!important}
+ body.battle-landscape #speedChoices button{flex:0 0 auto!important;width:38px!important;min-width:38px!important;height:36px!important;min-height:36px!important;
+  padding:0!important;font-size:12px!important;border-radius:10px!important}
+
+ /* leader skill: bottom-left under the towers */
+ body.battle-landscape #wrap #leaderSkill{left:var(--eL)!important;right:auto!important;bottom:var(--eB)!important;top:auto!important;z-index:9!important;
+  min-height:32px!important;padding:4px 9px!important;font-size:11px!important;border-radius:11px!important}
+
+ /* inter-wave notice: top centre, small */
+ body.battle-landscape #intermission{left:50%!important;right:auto!important;top:calc(var(--eT) + 28px)!important;bottom:auto!important;
+  transform:translateX(-50%)!important;max-width:46vw!important;font-size:10.5px!important;padding:3px 10px!important;justify-content:center!important;gap:6px!important}
+
+ /* selected-tower actions: bottom centre, only while something is selected */
+ body.battle-landscape #sel{display:none!important}
+ body.battle-landscape #sel.act{display:flex!important;left:50%!important;right:auto!important;bottom:var(--eB)!important;top:auto!important;
+  transform:translateX(-50%)!important;max-width:calc(100vw - 460px)!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
+ body.battle-landscape #sel.act button{min-height:30px!important;padding:3px 8px!important;font-size:11px!important;border-radius:9px!important}
+
+ /* never wrap the side columns into two columns */
+ body.battle-landscape #bar #towerDeck,body.battle-landscape #abilityBar{flex-wrap:nowrap!important}
+ /* short phones (<= 370px tall): slightly smaller buttons so each column stays single */
+ @media (max-height:370px){
+  body.battle-landscape #towerDeck button{width:50px!important;min-width:50px!important;max-width:50px!important;height:44px!important;min-height:44px!important;max-height:44px!important}
+  body.battle-landscape #towerDeck button .ico{font-size:17px!important}
+  body.battle-landscape #bar #towerDeck{gap:4px!important}
+  body.battle-landscape #abilityBar button{width:56px!important;min-width:56px!important;height:40px!important;min-height:40px!important;font-size:9.5px!important}
+  body.battle-landscape #abilityBar{gap:4px!important}
  }
- body.battle-landscape #wrap{
-  position:fixed!important;inset:0!important;z-index:1!important;
-  display:block!important;width:100vw!important;height:100dvh!important;
-  max-width:none!important;min-width:0!important;min-height:0!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  box-shadow:none!important;overflow:hidden!important;
- }
- body.battle-landscape #wrap canvas{
-  display:block!important;width:100%!important;height:100%!important;
- }
- body.battle-landscape #hud{display:none!important}
- body.battle-landscape #bar,
- body.battle-landscape #waveControls,
- body.battle-landscape #abilityBar,
- body.battle-landscape #intermission{
-  position:fixed!important;z-index:8!important;display:flex!important;
-  box-sizing:border-box!important;width:auto!important;max-width:none!important;
-  margin:0!important;padding:7px!important;gap:6px!important;
-  border:1px solid #d5bd806b!important;border-radius:14px!important;
-  background:linear-gradient(145deg,#10251ddf,#09140fdc)!important;
-  box-shadow:0 5px 18px #0008!important;backdrop-filter:blur(5px);
- }
- body.battle-landscape #bar{
-  top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;
-  width:min(38vw,290px)!important;max-height:42dvh!important;
-  overflow:auto!important;align-items:stretch!important;
- }
- body.battle-landscape #bar #towerDeck{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  width:100%!important;max-width:none!important;max-height:40dvh!important;
-  overflow:auto!important;gap:5px!important;padding:0!important;
- }
- body.battle-landscape #towerDeck button{
-  display:flex!important;min-width:0!important;width:100%!important;max-width:none!important;
-  min-height:43px!important;max-height:58px!important;flex:initial!important;
-  flex-direction:column!important;justify-content:center!important;gap:1px!important;
-  padding:3px!important;font-size:clamp(9px,1.8vw,12px)!important;
- }
- body.battle-landscape #towerDeck button .ico{font-size:clamp(15px,2.7vw,21px)!important}
- body.battle-landscape #waveControls{
-  left:8px!important;right:auto!important;top:8px!important;bottom:auto!important;
-  width:min(27vw,210px)!important;min-height:0!important;flex-direction:column!important;
- }
- body.battle-landscape #waveControls #nw{
-  display:block!important;width:100%!important;max-width:none!important;
-  min-height:42px!important;font-size:clamp(11px,2vw,15px)!important;
- }
- body.battle-landscape #speedChoices{
-  display:none;flex-wrap:wrap!important;width:100%!important;gap:4px!important;
- }
- body.battle-landscape #speedChoices button{
-  flex:1 1 28%!important;min-width:0!important;min-height:34px!important;
-  padding:3px!important;font-size:12px!important;
- }
- body.battle-landscape #abilityBar{
-  left:8px!important;right:8px!important;bottom:8px!important;top:auto!important;
-  width:auto!important;max-height:20dvh!important;min-height:0!important;
-  overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;
-  justify-content:flex-start!important;
- }
- body.battle-landscape #abilityBar button{
-  flex:0 0 auto!important;min-width:66px!important;min-height:42px!important;
-  padding:4px 7px!important;font-size:10px!important;
- }
- body.battle-landscape #intermission{
-  left:50%!important;right:auto!important;bottom:8px!important;top:auto!important;
-  transform:translateX(-50%)!important;width:auto!important;max-width:42vw!important;
-  min-height:32px!important;flex-wrap:wrap!important;justify-content:center!important;
-  padding:5px 9px!important;font-size:10px!important;
- }
- body.battle-landscape #sel,
- body.battle-landscape #soldierDeck{display:none!important}
- body.battle-landscape #wrap #leaderSkill{z-index:9!important;bottom:58px!important}
- body.battle-landscape #wrap #mb{z-index:10!important;top:8px!important;right:50%!important;transform:translateX(50%)!important}
- body.battle-landscape #prep{z-index:20!important}
+ /* pre-battle loadout, results and stage list fit a short landscape screen */
+ body.battle-landscape #prep{z-index:20!important;padding:8px 12px!important}
+ body.battle-landscape #prepbox{max-width:680px!important}
+ body.battle-landscape #prepTowers,body.battle-landscape #prepAbilities{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.battle-landscape #prepTowers button,body.battle-landscape #prepAbilities button{min-height:52px!important;font-size:11px!important}
+ body.battle-landscape #ov{gap:7px!important;padding:10px!important}
+ body.battle-landscape #ov h2{font-size:22px!important}
+ body.battle-landscape #ov button{min-height:38px!important}
+ body.battle-landscape #stageList{grid-template-columns:repeat(4,minmax(110px,1fr))!important;width:min(100%,680px)!important}
+ body.battle-landscape .stage{padding:8px!important;min-height:58px!important}
+ body.battle-landscape .stage b{font-size:14px!important;margin-bottom:2px!important}
 }
 
-
-/* ULTRA 0.1.7: fixed starting gold is intentionally hidden during battles */
-body.battle-landscape #wrap #coinHud{display:none!important;visibility:hidden!important}
 
 /* Army progression: persistent class specializations */
 .extraUnit{margin:10px 0;padding:12px;border:1px solid rgba(148,205,172,.2);border-radius:14px;background:rgba(9,24,19,.58)}
