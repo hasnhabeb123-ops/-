@@ -229,19 +229,19 @@ function fit(){
   $('wrap').style.width=w+'px';$('wrap').style.height=h+'px';cv.style.width=w+'px';cv.style.height=h+'px';renderer.setSize(w,h,false);
   const aspect=w/h;let halfH=(COLS*.6866+.9)/2,halfW=halfH*aspect;
   if(halfW<ROWS/2+.4){halfW=ROWS/2+.4;halfH=halfW/aspect}
-  camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
+  camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();camera.up.set(0,1,0);camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
  }else if(landscape){
   const w=Math.floor(Math.min(innerWidth*.72,innerHeight*.94*ROWS/COLS));
   const h=Math.floor(w*COLS/ROWS);
   $('wrap').style.width=w+'px';$('wrap').style.height=h+'px';cv.style.width=w+'px';cv.style.height=h+'px';renderer.setSize(w,h,false);
-  camera.left=-ROWS/2;camera.right=ROWS/2;camera.top=COLS/2;camera.bottom=-COLS/2;camera.updateProjectionMatrix();camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
+  camera.left=-ROWS/2;camera.right=ROWS/2;camera.top=COLS/2;camera.bottom=-COLS/2;camera.updateProjectionMatrix();camera.up.set(0,1,0);camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
   for(const id of ids)$(id).style.width='100%';
  }else{
   let used=0;for(const id of ids){const el=$(id);if(el&&getComputedStyle(el).display!=='none')used+=el.getBoundingClientRect().height}
   const gap=Math.max(0,ids.length-1)*5;const safe=(parseFloat(getComputedStyle(document.body).paddingTop)||0)+(parseFloat(getComputedStyle(document.body).paddingBottom)||0);
   const availH=Math.max(180,innerHeight-used-gap-safe-10);const h=Math.floor(Math.min(availH,availW*ROWS/COLS));const w=Math.floor(h*COLS/ROWS);
   $('wrap').style.width=w+'px';$('wrap').style.height=h+'px';cv.style.width=w+'px';cv.style.height=h+'px';renderer.setSize(w,h,false);
-  camera.left=-COLS/2;camera.right=COLS/2;camera.top=ROWS/2;camera.bottom=-ROWS/2;camera.updateProjectionMatrix();camera.position.set(COLS/2,17,ROWS/2+10);camera.lookAt(COLS/2,0,ROWS/2);
+  camera.left=-COLS/2;camera.right=COLS/2;camera.top=ROWS/2;camera.bottom=-ROWS/2;camera.updateProjectionMatrix();camera.up.set(0,0,-1);camera.position.set(COLS/2,17,ROWS/2+10);camera.lookAt(COLS/2,0,ROWS/2);
   for(const id of ids)$(id).style.width=Math.min(availW,760)+'px';
  }
  placeHeart();
