@@ -473,6 +473,11 @@ body.battle-landscape #splash{display:none!important}
   transform:translateX(-50%)!important;max-width:calc(100vw - 460px)!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;font-size:11px!important}
  body.battle-landscape #sel.act button{min-height:30px!important;padding:3px 8px!important;font-size:11px!important;border-radius:9px!important}
 
+ /* sound control: small, top-left next to the gold badge (it used to cover the wave start button) */
+ body.battle-landscape #js-audio-panel{left:calc(var(--eL) + 76px)!important;right:auto!important;top:var(--eT)!important;bottom:auto!important;
+  padding:3px 6px!important;gap:5px!important;border-radius:10px!important;opacity:.88!important;z-index:30!important}
+ body.battle-landscape #js-audio-panel button{padding:3px 7px!important;font-size:14px!important;line-height:1.1!important}
+ body.battle-landscape #js-audio-panel input{width:64px!important}
  /* never wrap the side columns into two columns */
  body.battle-landscape #bar #towerDeck,body.battle-landscape #abilityBar{flex-wrap:nowrap!important}
  /* short phones (<= 370px tall): slightly smaller buttons so each column stays single */
