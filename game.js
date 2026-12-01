@@ -1,7 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const COLS=10,ROWS=13;
-const ROUTES=[[[0,1],[8,1],[8,4],[1,4],[1,7],[8,7],[8,10],[3,10],[3,12]],[[0,2],[2,2],[2,10],[4,10],[4,2],[6,2],[6,10],[8,10],[8,12]],[[0,6],[3,6],[3,1],[7,1],[7,9],[1,9],[1,12]],[[0,11],[5,11],[5,7],[1,7],[1,3],[8,3],[8,12]],[[0,4],[2,4],[2,10],[5,10],[5,2],[8,2],[8,12]],[[0,8],[5,8],[5,5],[2,5],[2,1],[7,1],[7,12]],[[0,1],[4,1],[4,6],[9,6],[9,10],[2,10],[2,12]],[[0,10],[2,10],[2,3],[6,3],[6,8],[9,8],[9,12]],[[0,6],[4,6],[4,2],[8,2],[8,9],[3,9],[3,12]],[[0,3],[6,3],[6,6],[1,6],[1,9],[5,9],[5,12]]];
+const COLS=10,ROWS=18,PATH_K=1.2;
+const ROUTES_BASE=[[[0,1],[8,1],[8,4],[1,4],[1,7],[8,7],[8,10],[3,10],[3,12]],[[0,2],[2,2],[2,10],[4,10],[4,2],[6,2],[6,10],[8,10],[8,12]],[[0,6],[3,6],[3,1],[7,1],[7,9],[1,9],[1,12]],[[0,11],[5,11],[5,7],[1,7],[1,3],[8,3],[8,12]],[[0,4],[2,4],[2,10],[5,10],[5,2],[8,2],[8,12]],[[0,8],[5,8],[5,5],[2,5],[2,1],[7,1],[7,12]],[[0,1],[4,1],[4,6],[9,6],[9,10],[2,10],[2,12]],[[0,10],[2,10],[2,3],[6,3],[6,8],[9,8],[9,12]],[[0,6],[4,6],[4,2],[8,2],[8,9],[3,9],[3,12]],[[0,3],[6,3],[6,6],[1,6],[1,9],[5,9],[5,12]]];
+const ROUTES=ROUTES_BASE.map(r=>r.map(([x,y])=>[x,Math.round(y*(ROWS-1)/12)]));
 const THEMES=['الغابة','الوادي','البركان','الجليد','الصحراء','المستنقع','القلعة','الخرائب','السماء','العالم المظلم'];
 const WAVE_PATTERN=[6,8,7,10,9,12,8,11,13,15];let stageGems=0;
 const STAGES=Array.from({length:100},(_,i)=>({n:'المستوى '+(i+1)+' · '+THEMES[Math.floor(i/5)%THEMES.length],level:i+1,waves:Math.min(22,WAVE_PATTERN[i%10]+Math.floor(i/10)),hp:1+i*.105,rw:1+i*.018,m:100+Math.floor(i/5)*12,wp:ROUTES[i%ROUTES.length]}));
@@ -73,7 +74,7 @@ let C=32,pts=[],cum=[],total=0,road=new Set(),stage=STAGES[0],si=0,prog=0;
 try{prog=Number(localStorage.getItem('td-prog'))||0}catch{}
 let modeProgress={survival:0,challenge:0,boss:0};try{modeProgress=Object.assign(modeProgress,JSON.parse(localStorage.getItem('td-mode-progress')||'{}'))}catch{}
 const saveModeProgress=()=>{try{localStorage.setItem('td-mode-progress',JSON.stringify(modeProgress))}catch{}};
-const modeRoute=(r,m)=>r.map(([x,y])=>m==='survival'?[9-x,y]:m==='challenge'?[x,12-y]:[9-x,12-y]);
+const modeRoute=(r,m)=>r.map(([x,y])=>m==='survival'?[COLS-1-x,y]:m==='challenge'?[x,ROWS-1-y]:[COLS-1-x,ROWS-1-y]);
 const MODE_STAGES={survival:Array.from({length:30},(_,i)=>({...STAGES[i],n:'البقاء · المنطقة '+(i+1),waves:999,hp:1+i*.13,rw:1+i*.025,wp:modeRoute(ROUTES[i%ROUTES.length],'survival')})),challenge:Array.from({length:30},(_,i)=>({...STAGES[i],n:'التحدي · التحدي '+(i+1),waves:6+Math.floor(i/4),hp:1+i*.12,rw:1+i*.02,wp:modeRoute(ROUTES[i%ROUTES.length],'challenge')})),boss:Array.from({length:30},(_,i)=>({...STAGES[i],n:'الزعماء · الزعيم '+(i+1),waves:5,hp:1+i*.16,bossHp:1+i*.06,rw:1+i*.03,wp:modeRoute(ROUTES[i%ROUTES.length],'boss')}))};
 let gems=0,abilityStock=[0,0,0,0],bonusDone=[];
 try{gems=Number(localStorage.getItem('td-gems'))||0;abilityStock=JSON.parse(localStorage.getItem('td-abil')||'[0,0,0,0]');bonusDone=JSON.parse(localStorage.getItem('td-bonus')||'[]')}catch{}
@@ -281,7 +282,7 @@ function update(dt){
  if(intermissionTimer>0&&!active&&!over){intermissionTimer=Math.max(0,intermissionTimer-dt/Math.max(speed,1));updateIntermission();if(intermissionTimer<=0)startWave()}
  if(leaderCooldown>0)leaderCooldown=Math.max(0,leaderCooldown-dt);
  if(spawnQ.length){spawnT-=dt;if(spawnT<=0){const k=spawnQ.shift(),cfg=ET[k],isBoss=k===23&&(stage.bonus||gameMode==='boss'||gameMode==='survival'||(gameMode==='campaign'&&(si+1)%10===0)),bossScale=isBoss?(gameMode==='boss'?1:1.8+Math.floor(si/10)*.22):1,waveHpScale=gameMode==='survival'?1+Math.min(wave-1,45)*.08:(isBoss&&gameMode==='boss'?1+.10*(wave-1):1+.24*(wave-1)),stageHpScale=isBoss&&gameMode==='boss'?(stage.bossHp||stage.hp):stage.hp,hp=cfg.hp*waveHpScale*stageHpScale*bossScale;const edge=Math.floor(Math.random()*4),spawnPoint=edge===0?[-.4,Math.random()*ROWS]:edge===1?[COLS+.4,Math.random()*ROWS]:edge===2?[Math.random()*COLS,-.4]:[Math.random()*COLS,ROWS+.4];enemies.push({k,d:0,hp,max:hp,x:gameMode==='survival'?spawnPoint[0]:0,y:gameMode==='survival'?spawnPoint[1]:0,id:Math.random(),t:0,healT:0,shieldHp:(cfg.ability==='shield'||isBoss)?hp*(gameMode==='boss'&&isBoss?.18:.3):0,splitDone:false,isBoss,bossVariant:Math.floor(si/10)%10,bossHeal:0});jsSound('spawn');spawnT=Math.max(.22,.62-si*.004)}}
- for(const e of enemies){if(e.dead)continue;const cfg=ET[e.k];e.t+=dt;let move=cfg.s;
+ for(const e of enemies){if(e.dead)continue;const cfg=ET[e.k];e.t+=dt;let move=cfg.s*PATH_K;
  if(e.heroSlow>0){move*=.28;e.heroSlow=Math.max(0,e.heroSlow-dt)}
  if(cfg.ability==='dash'&&Math.floor(e.t/2)%2===1)move*=2.2;if(cfg.ability==='haste')move*=1.05;
  if(gameMode==='survival'){const dx=COLS/2-e.x,dy=ROWS/2-e.y,dist=Math.hypot(dx,dy)||1;e.x+=dx/dist*move*dt;e.y+=dy/dist*move*dt;e.d+=move*dt;}else{[e.x,e.y]=pos(Math.min(e.d,total));e.d+=move*dt;[e.x,e.y]=pos(Math.min(e.d,total));}
