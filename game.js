@@ -359,47 +359,7 @@ $('earlyWave').onclick=()=>{if(intermissionTimer>0&&!active){startWave()}};
 function placeUnit(type,x,y){toast('نشر الجنود غير متاح في هذا الطور');unitBuild=null;return false}
 function showPanel(title,html){$('extraTitle').textContent=title;$('extraBody').innerHTML=html;$('extraPanel').classList.add('open')}
 function shopPanel(){showPanel('🛒 متجر الجواهر التجريبي',`<p class="extraNote">رصيدك الحالي: <b>${gems} 💎</b><br>المتجر تجريبي بالكامل؛ الضغط على شراء يضيف الجواهر للتجربة فقط ولا يسحب أي أموال.</p><div class="extraRow"><span>💎 80 جوهرة <small>حزمة المستكشف</small></span><button data-demo-gem="80">$0.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 450 جوهرة <small>حزمة المغامر</small></span><button data-demo-gem="450">$4.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 1,000 جوهرة <small>حزمة المحارب</small></span><button data-demo-gem="1000">$9.99 · شراء تجريبي</button></div><div class="extraRow"><span>💎 2,500 جوهرة <small>حزمة الملك</small></span><button data-demo-gem="2500">$19.99 · شراء تجريبي</button></div><p class="extraNote">لا توجد بوابة دفع حقيقية أو عملية مالية. هذه المحاكاة لا تخصم أي مبلغ.</p>`);$('extraBody').querySelectorAll('[data-demo-gem]').forEach(b=>b.onclick=()=>{const amount=Number(b.dataset.demoGem)||0;if(!amount)return;gems+=amount;saveMeta();shopPanel();toast('💎 تمت إضافة '+amount+' جوهرة تجريبياً')})}
-const UNIT_SPECIALIZATIONS={
- infantry:[{id:'guardian',name:'حارس',desc:'تركيز على التحمل وحماية الصف الأمامي',bonus:'صحة أعلى'},{id:'vanguard',name:'طليعة',desc:'مقاتل هجومي لاقتحام خطوط العدو',bonus:'ضرر أعلى'}],
- archer:[{id:'marksman',name:'قنّاص',desc:'تخصص إصابة الأهداف القوية من بعيد',bonus:'مدى وضرر أعلى'},{id:'volley',name:'رامي السهام',desc:'تخصص ضغط هجومي متواصل',bonus:'سرعة هجوم أعلى'}],
- swords:[{id:'duelist',name:'مبارز',desc:'مقاتل سريع للمواجهات الفردية',bonus:'سرعة وضرر أعلى'},{id:'bulwark',name:'درع',desc:'مقاتل ثقيل يصمد في المقدمة',bonus:'صحة أعلى'}]
-};
-function unitCombatStats(type){
- const base=UNIT[type];if(!base)return null;
- const level=Math.max(1,Math.min(5,Number(extra.unitLevels[type])||1));
- const spec=extra.unitSpecializations[type]||'';
- const stats={...base,hp:Math.round(base.hp*(1+.12*(level-1))),dmg:Math.round(base.dmg*(1+.10*(level-1))),rate:+(base.rate*(1+.06*(level-1))).toFixed(2),range:base.range,level,specialization:spec};
- if(type==='infantry'){if(spec==='guardian')stats.hp=Math.round(stats.hp*1.3);if(spec==='vanguard')stats.dmg=Math.round(stats.dmg*1.25)}
- if(type==='archer'){if(spec==='marksman'){stats.range=+(stats.range*1.22).toFixed(2);stats.dmg=Math.round(stats.dmg*1.18)}if(spec==='volley')stats.rate=+(stats.rate*1.3).toFixed(2)}
- if(type==='swords'){if(spec==='duelist'){stats.rate=+(stats.rate*1.25).toFixed(2);stats.dmg=Math.round(stats.dmg*1.12)}if(spec==='bulwark')stats.hp=Math.round(stats.hp*1.3)}
- return stats;
-}
-
-function unitsPanel(){
- const cards=Object.entries(UNIT).map(([k,v])=>{
-  const lv=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1)),selected=extra.unitSpecializations[k]||'',stats=unitCombatStats(k);
-  const choices=UNIT_SPECIALIZATIONS[k].map(o=>`<button class="extraChoice ${selected===o.id?'active':''}" data-special-unit="${k}" data-special="${o.id}" ${lv<3?'disabled':''}><b>${o.name}</b><small>${o.desc}</small><em>${o.bonus}</em></button>`).join('');
-  return `<section class="extraUnit"><div class="extraUnitHead"><strong>${v.icon} ${v.name}</strong><small>المستوى ${lv}/5 · ${lv<3?'التخصص يفتح بالمستوى 3':selected?UNIT_SPECIALIZATIONS[k].find(o=>o.id===selected)?.name:'اختر تخصصاً'}</small></div><div class="extraStats">❤️ ${stats.hp} صحة <span>⚔️ ${stats.dmg} ضرر</span><span>🎯 ${stats.range} مدى</span><span>⚡ ${stats.rate} هجوم/ث</span></div><div class="extraChoiceGrid">${choices}</div></section>`
- }).join('');
- showPanel('🪖 قيادة الجيش',`<p class="extraNote">تجهيزات وتخصصات الجنود الدائمة. اختر تخصصاً لكل فئة بعد وصولها للمستوى 3. نشر الجنود والقتال ضمن طور الجيش المستقل ما زالا قيد التطوير.</p>${cards}<div class="extraRow"><span>⭐ نقاط التطوير المتاحة: <b>${extra.unitPoints}</b></span><button id="unitUpgradeOpen">تطوير الفئات</button></div>`);
- $('extraBody').querySelectorAll('[data-special-unit]').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.specialUnit,id=b.dataset.special,lv=Number(extra.unitLevels[k])||1;
-  if(lv<3)return toast('ارفع مستوى هذه الفئة إلى 3 أولاً');
-  extra.unitSpecializations[k]=id;saveExtra();unitsPanel();toast('تم اعتماد تخصص '+UNIT_SPECIALIZATIONS[k].find(o=>o.id===id).name);
- });
- $('unitUpgradeOpen').onclick=()=>unitUpgradePanel();
-}
-function unitUpgradePanel(){
- let chosen=window.__jsChosenUnit||'infantry';
- const render=()=>{
-  const cfg=UNIT[chosen],lv=Math.max(1,Math.min(5,Number(extra.unitLevels[chosen])||1)),next=lv<5,can=next&&extra.unitPoints>=1;
-  const benefits=['مقاتل يدافع عن المسارات','زيادة الصحة','زيادة الضرر','زيادة سرعة الهجوم','تحسينات إضافية'];
-  showPanel('🪖 تطوير الجنود',`<div class="unitUpgradeHero"><div class="unitHeroArt">${cfg.icon}</div><div class="unitHeroText"><strong>${cfg.name}</strong><small>جنود ${cfg.name} يقاتلون على المسار ويتصدون للأعداء.</small></div></div><div class="unitPointsCard"><span>⭐ نقاط التطوير المتاحة</span><strong>${extra.unitPoints}</strong></div><div class="unitUpgradeCards">${Object.entries(UNIT).map(([k,v])=>{const n=Math.max(1,Math.min(5,Number(extra.unitLevels[k])||1));return `<button class="unitUpgradeChoice ${k===chosen?'active':''}" data-choice="${k}"><span class="unitChoiceIcon">${v.icon}</span><b>${v.name}</b><small>المستوى ${n}/5</small>${n>=5?'<em>MAX</em>':''}</button>`}).join('')}</div><div class="unitLevelTrack">${[1,2,3,4,5].map(n=>`<div class="unitLevelCard ${n<=lv?'reached':''} ${n===lv?'current':''}"><div class="unitLevelIcon">${cfg.icon}</div><b>المستوى ${n}</b><small>${n===lv?'(حالي)':n<lv?'مكتمل':'+'+(n-lv)+' ترقية'}</small></div>`).join('')}</div><div class="unitUpgradeInfo"><b>تطوير ${cfg.name}</b><p>${next?'كل ترقية تزيد من قوة الجندي (الصحة والضرر وسرعة الهجوم).':'وصل هذا الجندي إلى أقصى مستوى.'}</p><small>المستوى ${lv} من 5</small></div><button id="unitUpgradeBuy" class="unitUpgradeBuy" ${can?'':'disabled'}>${lv>=5?'🏆 المستوى الأقصى':can?'⬆ ترقية إلى المستوى '+(lv+1)+' · (1 ⭐)':'⭐ تحتاج نقطة تطوير'}</button><p class="extraNote unitUpgradeFoot">التطوير دائم ويعمل في جميع أطوار اللعب. تحصل على نقطة عند الفوز بالمراحل و3 نقاط عند الفوز بمرحلة الوحش.</p>`);
-  $('extraBody').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{chosen=b.dataset.choice;window.__jsChosenUnit=chosen;render()});
-  const buy=$('unitUpgradeBuy');if(buy)buy.onclick=()=>{if(lv>=5||extra.unitPoints<1)return;jsSound('upgrade');extra.unitPoints--;extra.unitLevels[chosen]=lv+1;bumpAchievement('soldierUpgrades');saveExtra();render();toast('⭐ تم تطوير '+cfg.name+' إلى المستوى '+(lv+1))};
- };
- window.__jsChosenUnit=chosen;render();
-}
+// Legacy soldier specialization and upgrade UI removed; permanent progression data is retained for compatibility.
 
 function modesPanel(){showPanel('🎮 أوضاع اللعب الأخرى',`<p class="extraNote">اختر طوراً مستقلاً عن خريطة المستويات.</p><div class="extraRow"><span>🛡️ الدفاع عن النواة <small>ساحة بلا مسار؛ جولات مستمرة حتى نفاد القلوب</small></span><button data-mode="survival">اختيار</button></div><div class="extraRow"><span>🎯 وضع التحدي <small>مسار طبيعي؛ تتغير الخريطة عند كل محاولة · جولات لا نهائية حتى 10 اختراقات</small></span><button data-mode="challenge">اختيار</button></div><div class="extraRow"><span>👑 الزعماء <small>مواجهة زعيم في نهاية كل جولة</small></span><button data-mode="boss">اختيار</button></div><p class="extraNote">الطور المحدد حالياً: ${{survival:'الدفاع عن النواة',challenge:'التحدي',boss:'الزعماء',campaign:'وضع المستويات'}[gameMode]}</p>`);$('extraBody').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{gameMode=b.dataset.mode;$('extraPanel').classList.remove('open');toast('تم اختيار طور '+({survival:'الدفاع عن النواة',challenge:'التحدي',boss:'الزعماء'}[gameMode]));panelFromHome=false;if(gameMode==='survival'||gameMode==='challenge'){playMode(0)}else{openMap()}})}
 
@@ -599,7 +559,7 @@ function achBig(){
  $('achBack').onclick=achHub;refreshAchievementBadges();
 }
 function legacyAchievementRemoved(){/* superseded by v0.0.4 */}
- $('openShop').onclick=shopPanel;$('openUnits').onclick=unitsPanel;$('openModes').onclick=modesPanel;$('openTasks').onclick=achHub;
+ $('openShop').onclick=shopPanel;$('openUnits').onclick=()=>{if(window.__launchSoldierArena)window.__launchSoldierArena();};$('openModes').onclick=modesPanel;$('openTasks').onclick=achHub;
 let dailyClockCheck=0;function loop(ts){requestAnimationFrame(loop);if(ts-dailyClockCheck>1000){dailyClockCheck=ts;if(ensureDailyRecord()&&$('extraPanel').classList.contains('open')&&$('extraTitle').textContent.includes('اليومية'))achDaily()}const dt=Math.min(.05,(ts-last)/1000||0)*speed;last=ts;tm=ts/1000;if(!over&&$('lm').style.display!=='flex')update(dt);draw3d()}
 addEventListener('resize',()=>{fit();draw3d()});
 function refreshHomeProfile(){const wins=Math.max(0,Number(extra.ach.wins)||0),playerLevel=1+Math.floor(wins/5),xp=wins%5;const h=$('homeLevel'),f=$('homeXPFill'),t=$('homeXPText'),g=$('homeGems');if(h)h.textContent=playerLevel;if(f)f.style.width=(xp/5*100)+'%';if(t)t.textContent=xp+' / 5 انتصارات';if(g)g.textContent=Number(gems)||0;}
