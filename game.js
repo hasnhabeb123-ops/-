@@ -227,9 +227,13 @@ function fit(){
   /* ULTRA 0.2: the battlefield takes the whole screen; the orthographic frustum follows the screen aspect so nothing is stretched */
   const w=Math.max(200,Math.floor(innerWidth)),h=Math.max(150,Math.floor(innerHeight));
   $('wrap').style.width=w+'px';$('wrap').style.height=h+'px';cv.style.width=w+'px';cv.style.height=h+'px';renderer.setSize(w,h,false);
-  const aspect=w/h;let halfH=(COLS*.6866+.9)/2,halfW=halfH*aspect;
-  if(halfW<ROWS/2+.4){halfW=ROWS/2+.4;halfH=halfW/aspect}
-  camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();camera.up.set(0,1,0);camera.position.set(COLS/2+18,17,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
+  /* ULTRA 0.3: the board fills ~97% of the width and ~94% of the height. The camera tilt is derived from the screen aspect so tiles stay square (no stretching, no cropped cells). */
+  const aspect=w/h,halfW=(ROWS/2)/.97;let halfH=halfW/aspect;
+  let sinF=2*halfH*.94/COLS;
+  if(sinF>.97)sinF=.97;
+  if(sinF<.5){sinF=.5;halfH=COLS*sinF/(2*.94);}
+  const cosF=Math.sqrt(1-sinF*sinF),camD=25,hw=halfH*aspect;
+  camera.left=-hw;camera.right=hw;camera.top=halfH;camera.bottom=-halfH;camera.updateProjectionMatrix();camera.up.set(0,1,0);camera.position.set(COLS/2+camD*cosF,camD*sinF,ROWS/2);camera.lookAt(COLS/2,0,ROWS/2);
  }else if(landscape){
   const w=Math.floor(Math.min(innerWidth*.72,innerHeight*.94*ROWS/COLS));
   const h=Math.floor(w*COLS/ROWS);
