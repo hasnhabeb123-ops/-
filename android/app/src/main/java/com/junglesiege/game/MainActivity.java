@@ -10,6 +10,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.graphics.Color;
+import android.content.pm.ActivityInfo;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -55,9 +56,9 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
-            public void exitApp() {
-                runOnUiThread(() -> finishAndRemoveTask());
-            }
+            public void exitApp() { runOnUiThread(() -> finishAndRemoveTask()); }
+            @JavascriptInterface
+            public void setBattleOrientation(boolean landscape) { runOnUiThread(() -> setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)); }
         }, "AndroidGame");
 
         setContentView(webView);
