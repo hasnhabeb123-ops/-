@@ -2,11 +2,12 @@ name: Build Jungle Siege APK
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, ultra-update]
     paths:
       - 'android/**'
       - 'index.html'
       - 'game.js'
+      - 'soldier-arena.js'
       - 'style.css'
       - 'sw.js'
       - 'manifest.json'
