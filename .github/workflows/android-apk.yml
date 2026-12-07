@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'game.js'
       - 'soldier-arena.js'
+      - 'soldier-arena.js'
       - 'style.css'
       - 'sw.js'
       - 'manifest.json'
@@ -15,11 +16,12 @@ on:
       - 'vendor/**'
       - '.github/workflows/android-apk.yml'
   push:
-    branches: [main]
+    branches: [main, ultra-update]
     paths:
       - 'android/**'
       - 'index.html'
       - 'game.js'
+      - 'soldier-arena.js'
       - 'style.css'
       - 'sw.js'
       - 'manifest.json'
