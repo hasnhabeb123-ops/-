@@ -1,12 +1,27 @@
 name: Build Jungle Siege APK
 
 on:
-  push:
-    branches: [main]
+  pull_request:
+    branches: [main, ultra-update]
     paths:
       - 'android/**'
       - 'index.html'
       - 'game.js'
+      - 'soldier-arena.js'
+      - 'soldier-arena.js'
+      - 'style.css'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'assets/**'
+      - 'vendor/**'
+      - '.github/workflows/android-apk.yml'
+  push:
+    branches: [main, ultra-update]
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - 'game.js'
+      - 'soldier-arena.js'
       - 'style.css'
       - 'sw.js'
       - 'manifest.json'
@@ -32,6 +47,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate game JavaScript syntax
+        run: node --check game.js
       - name: Place Jungle Siege icon
         run: |
           mkdir -p android/app/src/main/res/drawable
