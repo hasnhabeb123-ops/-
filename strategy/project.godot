@@ -1,5 +1,5 @@
 ; JUNGLE SIEGE — isolated Godot project
-; Initial project shell. Main scene will be assigned when the first scene is implemented.
+; Initial Godot project entry point.
 
 config_version=5
 
@@ -7,3 +7,4 @@ config_version=5
 
 config/name="JUNGLE SIEGE"
 config/description="A scenario-driven global strategy game."
+run/main_scene="res://scenes/boot/boot.tscn"
