@@ -123,7 +123,7 @@ A failed validation should produce a useful error report and stop loading the af
 
 1. Review and test the country/region/scenario data contracts.
 2. **Added:** a synthetic two-country/three-region fixture and a GDScript cross-reference validator.
-3. Next: create a Godot boot scene that loads the fixture and displays validator output.
+3. **Added:** a JSON loader and a Boot scene configured as the Godot main scene; it loads the synthetic fixture and displays validation output when run.
 4. Add a simple interactive region graph before importing a full world map.
 5. Add map geometry and country selection.
 6. Add a minimal playable loop.
@@ -148,3 +148,7 @@ A file being committed to GitHub does not mean it has been imported, opened, or 
 ## 9. Fixture and validator implementation note — 2026-12-28
 
 A synthetic fixture is stored under `data/fixtures/test_world/`, with its country, region, and scenario records under the corresponding data directories. `scripts/core/world_data_validator.gd` checks declared IDs, duplicate IDs, scenario membership, ownership/controller references, neighbor references, and reciprocal adjacency. It does not perform full JSON Schema validation. The script and fixture have been committed but have not yet been executed in Godot; runtime correctness remains unverified.
+
+## 10. Boot path — committed, not yet run
+
+`scenes/boot/boot.tscn` and `scenes/boot/boot.gd` form the first startup screen. `scripts/core/world_data_loader.gd` reads the scenario manifest and its referenced country/region JSON files, then calls `WorldDataValidator`. `project.godot` points to this Boot scene. This startup path is committed to GitHub but has not been opened or executed in the Godot editor/runtime; parsing and runtime behavior remain unverified.
