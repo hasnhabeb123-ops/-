@@ -99,3 +99,32 @@ Working PR: #3 (keep it open until gameplay and device testing are complete)
 - Map-based campaign/challenge/boss continue to use their existing `setMap()` routes. Since Survival leaves the route set empty, the existing placement check permits placing selected defenses around the arena.
 - Important verification limit: source edits are committed, but no browser/device playtest has yet confirmed balance, camera framing, edge spawning, tower placement, or ability targeting in the APK. Inspect the new Actions run and fix any build/test failures before calling this release-ready.
 - Current user-requested checkpoint counter: 9/10; one more user continuation message remains before creating the durable checkpoint.
+
+
+---
+
+## Continuity update — 2026-12-29 (authoritative current handoff)
+
+### Important identity correction
+- This is the **original JUNGLE SIEGE Tower Defense game**. The user explicitly confirmed the name remains JUNGLE SIEGE.
+- Do not interpret the project as a new global strategy game. Do not use Godot or the accidental `strategy-rebuild` branch as the project's development base.
+- Continue the existing game on `ultra-update` only. Do not modify `main` or merge PR #3 without explicit approval.
+
+### Latest branch state checked
+- Current branch head at review: `da07f58a4a0be91c143189f01a023f6a9fe41561`.
+- Commit message: `Fix Soldier Arena APK asset bundling and orientation`.
+- Files include `soldier-arena.js`, `game.js`, `index.html`, `style.css`, Android wrapper and GitHub Actions workflows.
+- User personally reported that the APK installed/opened and the Soldier Arena entry button opened the arena. The user then said the arena design itself was very poor. Treat entry as user-confirmed for the tested APK; do not treat design quality as accepted.
+- Latest checked APK workflow run #175 was cancelled; latest Pages deployment run #106 failed. Do not claim either succeeded.
+
+### New continuity documents
+- `MEMORY_ARCHIVE.md`: long-form project memory and confirmed constraints.
+- `SOLDIER_ARENA_SPEC.md`: current Soldier Arena code facts, user-approved direction, design gaps and open questions.
+- `CONTINUITY_PROTOCOL.md`: process for carrying context from this chat to the next and every later chat.
+- `HANDOFF_PROMPT.md`: copy-ready message for the next conversation.
+
+### Immediate next task
+Do not immediately make another blind code change. First review the Soldier Arena with the user’s design feedback, establish the exact visual/interaction problems, propose a complete improved layout, then implement on `ultra-update`. Keep all protected Tower Defense modes intact. Build and verify the APK workflow, then ask for phone testing and record the result.
+
+### Source of truth
+Read `MEMORY_ARCHIVE.md`, `SOLDIER_ARENA_SPEC.md`, `CONTINUITY_PROTOCOL.md`, `NOTES.md`, and `HANDOFF_PROMPT.md` before continuing. This 2026-12-29 section supersedes stale 2026-11-30 "latest" labels above wherever they conflict; historical entries remain as history.
