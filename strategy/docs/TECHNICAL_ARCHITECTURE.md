@@ -121,9 +121,9 @@ A failed validation should produce a useful error report and stop loading the af
 
 ## 6. Proposed implementation order
 
-1. Finalize the minimal country/region/scenario data contracts.
-2. Add a small, clearly labeled test fixture (not a historical claim) and a validator.
-3. Create a Godot boot scene that loads and validates the fixture.
+1. Review and test the country/region/scenario data contracts.
+2. **Added:** a synthetic two-country/three-region fixture and a GDScript cross-reference validator.
+3. Next: create a Godot boot scene that loads the fixture and displays validator output.
 4. Add a simple interactive region graph before importing a full world map.
 5. Add map geometry and country selection.
 6. Add a minimal playable loop.
@@ -144,3 +144,7 @@ These remain open and must not be silently decided by implementation:
 ## 8. Verification policy
 
 A file being committed to GitHub does not mean it has been imported, opened, or run in Godot. Godot editor validation, runtime validation, and Android export will be reported separately and only after they are actually performed.
+
+## 9. Fixture and validator implementation note — 2026-12-28
+
+A synthetic fixture is stored under `data/fixtures/test_world/`, with its country, region, and scenario records under the corresponding data directories. `scripts/core/world_data_validator.gd` checks declared IDs, duplicate IDs, scenario membership, ownership/controller references, neighbor references, and reciprocal adjacency. It does not perform full JSON Schema validation. The script and fixture have been committed but have not yet been executed in Godot; runtime correctness remains unverified.
