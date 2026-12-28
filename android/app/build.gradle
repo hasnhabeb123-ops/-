@@ -53,7 +53,7 @@ tasks.register('prepareBundledGameAssets') {
         vendorDir.mkdirs()
 
         def repoDir = rootProject.projectDir.parentFile
-        ['index.html', 'game.js', 'style.css', 'manifest.json', 'icon.svg', 'sw.js'].each { name ->
+        ['index.html', 'game.js', 'soldier-arena.js', 'style.css', 'manifest.json', 'icon.svg', 'sw.js'].each { name ->
             copy {
                 from new File(repoDir, name)
                 into gameDir
