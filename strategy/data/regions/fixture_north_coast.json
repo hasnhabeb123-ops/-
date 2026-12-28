@@ -1,0 +1,19 @@
+{
+  "id": "fixture_north_coast",
+  "scenario_id": "fixture_two_countries",
+  "name": {
+    "en": "North Coast",
+    "ar": "الساحل الشمالي"
+  },
+  "owner_country_id": "fixture_northland",
+  "controller_country_id": null,
+  "neighbor_region_ids": [
+    "fixture_central_plain"
+  ],
+  "parent_region_id": null,
+  "geometry_ref": null,
+  "strategic_tags": [
+    "fixture"
+  ],
+  "source_ids": []
+}
