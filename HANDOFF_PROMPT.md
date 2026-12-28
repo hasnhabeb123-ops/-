@@ -32,8 +32,9 @@
 - وثيقة المعمارية: `strategy/docs/TECHNICAL_ARCHITECTURE.md`.
 - مخططات البيانات: `strategy/data/schemas/country.schema.json`, `region.schema.json`, `scenario.schema.json`.
 - أُضيف fixture اصطناعي لدولتين وثلاث مناطق، وسكربت `strategy/scripts/core/world_data_validator.gd` للتحقق من المراجع والجوار.
-- لم يُشغّل السكربت داخل Godot بعد؛ لا توجد مشاهد لعب أو بيانات تاريخية موثقة أو APK جديد.
-- المهمة التالية: إنشاء loader ومشهد Boot يقرآن fixture ويعرضان نتيجة التحقق، ثم اختبار المشروع داخل Godot.
+- أُضيف `strategy/scripts/core/world_data_loader.gd` ومشهد Boot في `strategy/scenes/boot/`، وتم ضبطه كمشهد التشغيل الرئيسي.
+- لم يُفتح المشروع أو يُشغّل داخل Godot بعد؛ لا توجد بيانات تاريخية موثقة أو APK جديد.
+- المهمة التالية: فتح المشروع في Godot وتشغيل مشهد Boot للتحقق من parsing والتحميل، ثم إصلاح أي أخطاء تظهر.
 
 ## طريقة العمل
 1. اقرأ ملفات GitHub أولًا واستعملها كمرجع أساسي.
