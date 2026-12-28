@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://junglesiege.local/schemas/region.schema.json",
+  "title": "JUNGLE SIEGE Scenario Region",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "scenario_id",
+    "name",
+    "owner_country_id",
+    "neighbor_region_ids"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "owner_country_id": {
+      "type": "string"
+    },
+    "controller_country_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "neighbor_region_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "parent_region_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "geometry_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "strategic_tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
