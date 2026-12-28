@@ -31,8 +31,9 @@
 - ملف المشروع: `strategy/project.godot` (غلاف أولي، لم يُختبر في محرر Godot).
 - وثيقة المعمارية: `strategy/docs/TECHNICAL_ARCHITECTURE.md`.
 - مخططات البيانات: `strategy/data/schemas/country.schema.json`, `region.schema.json`, `scenario.schema.json`.
-- لا توجد بعد مشاهد لعب أو سكربتات تحقق أو بيانات تاريخية موثقة أو APK جديد.
-- المهمة التالية: إنشاء fixtures اصطناعية معلّمة بوضوح، ومدقق مراجع/جوار، ثم مشهد Boot لاختبار التحميل داخل Godot.
+- أُضيف fixture اصطناعي لدولتين وثلاث مناطق، وسكربت `strategy/scripts/core/world_data_validator.gd` للتحقق من المراجع والجوار.
+- لم يُشغّل السكربت داخل Godot بعد؛ لا توجد مشاهد لعب أو بيانات تاريخية موثقة أو APK جديد.
+- المهمة التالية: إنشاء loader ومشهد Boot يقرآن fixture ويعرضان نتيجة التحقق، ثم اختبار المشروع داخل Godot.
 
 ## طريقة العمل
 1. اقرأ ملفات GitHub أولًا واستعملها كمرجع أساسي.
