@@ -1,0 +1,22 @@
+{
+  "id": "fixture_two_countries",
+  "title": {
+    "en": "Two-Country Validation Fixture",
+    "ar": "بيانات تحقق لدولتين"
+  },
+  "start_date": "2026-01-01",
+  "end_date": null,
+  "time_model": "undecided",
+  "country_ids": [
+    "fixture_northland",
+    "fixture_southland"
+  ],
+  "region_ids": [
+    "fixture_north_coast",
+    "fixture_central_plain",
+    "fixture_south_hills"
+  ],
+  "dataset_version": "fixture-1.0.0",
+  "sources": [],
+  "notes": "Synthetic test fixture only. Not a real-world or historical scenario."
+}
